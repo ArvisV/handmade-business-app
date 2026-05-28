@@ -1,0 +1,97 @@
+import { useEffect, useState } from "react";
+import ProductCard from "../components/ProductCard";
+
+function ProductsPage() {
+
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+
+    const fetchProducts = async () => {
+      try {
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/products`
+        );
+
+        const data = await response.json();
+
+        setProducts(data);
+
+      } catch (error) {
+        console.log(error);
+
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+
+  }, []);
+
+  return (
+    <div className="px-5 pt-6 pb-28">
+
+      {/* Header */}
+      <div className="mb-6">
+
+        <h1 className="text-3xl font-light tracking-tight text-[#3f3a36]">
+          Products
+        </h1>
+
+        <p className="text-sm text-[#7b736d] mt-1">
+          {products.length} produkti noliktavā
+        </p>
+
+      </div>
+
+      {/* Search */}
+      <div className="mb-4">
+
+        <input
+          type="text"
+          placeholder="Meklēt produktus..."
+          className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+        />
+
+      </div>
+
+      {/* Categories */}
+      <div className="flex gap-2 overflow-x-auto pb-2 mb-5">
+
+        <button className="bg-[#8c9a6d] text-white px-4 py-2 rounded-xl text-sm whitespace-nowrap">
+          All
+        </button>
+
+      </div>
+
+      {/* Loading */}
+      {loading && (
+        <p className="text-sm text-[#7b736d]">
+          Loading products...
+        </p>
+      )}
+
+      {/* Products */}
+      <div className="space-y-3">
+
+        {products.map((product) => (
+          <ProductCard
+            id={product.id}
+            key={product.id}
+            title={product.title}
+            price={product.price}
+            stock={product.quantity}
+            image="https://images.unsplash.com/photo-1521572267360-ee0c2909d518"
+          />
+        ))}
+
+      </div>
+
+    </div>
+  );
+}
+
+export default ProductsPage;

@@ -1,0 +1,159 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+function AddProductPage() {
+  const [title, setTitle] = useState("");
+  const [price, setPrice] = useState("");
+  const [quantity, setQuantity] = useState("");
+  const [category, setCategory] = useState("");
+  const [description, setDescription] = useState("");
+  const navigate = useNavigate();
+
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  try {
+
+    const response = await fetch(
+      `${import.meta.env.VITE_API_URL}/api/products`,
+      {
+        method: "POST",
+
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify({
+          title,
+          description,
+          price,
+          quantity,
+        }),
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Failed to create product");
+    }
+
+    navigate("/products");
+
+  } catch (error) {
+    console.log(error);
+
+    alert("Kļūda pievienojot produktu");
+  }
+};
+
+  return (
+    <div className="px-5 pt-6 pb-28">
+
+      {/* Header */}
+      <div className="mb-6">
+
+        <h1 className="text-3xl font-light tracking-tight text-[#3f3a36]">
+          Add Product
+        </h1>
+
+        <p className="text-sm text-[#7b736d] mt-1">
+          Pievieno jaunu produktu katalogam
+        </p>
+
+      </div>
+
+      {/* Form */}
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4"
+      >
+
+        {/* Title */}
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Produkta nosaukums
+          </label>
+
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Piemēram: Lina soma"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+          />
+        </div>
+
+        {/* Price */}
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Cena (€)
+          </label>
+
+          <input
+            type="number"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="25"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+          />
+        </div>
+
+        {/* Quantity */}
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Daudzums
+          </label>
+
+          <input
+            type="number"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            placeholder="10"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+          />
+        </div>
+
+        {/* Category */}
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Kategorija
+          </label>
+
+          <input
+            type="text"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+            placeholder="Rotas"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+          />
+        </div>
+
+        {/* Description */}
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Apraksts
+          </label>
+
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Īss produkta apraksts..."
+            rows="4"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36] resize-none"
+          />
+        </div>
+
+        {/* Submit */}
+        <button
+          type="submit"
+          className="w-full bg-[#8c9a6d] text-white py-4 rounded-2xl text-sm shadow-sm"
+        >
+          Pievienot produktu
+        </button>
+
+      </form>
+
+    </div>
+  );
+}
+
+export default AddProductPage;
