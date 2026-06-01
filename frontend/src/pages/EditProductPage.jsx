@@ -81,6 +81,13 @@ function EditProductPage() {
   return (
     <div className="p-5 pb-28">
 
+      <button
+        onClick={() => navigate(-1)}
+        className="text-[#7b736d] mb-4"
+      >
+        ← Atpakaļ
+      </button>
+
       <h1 className="text-3xl text-[#3f3a36]">
         Edit Product
       </h1>
