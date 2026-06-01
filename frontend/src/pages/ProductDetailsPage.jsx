@@ -71,6 +71,35 @@ function ProductDetailsPage() {
     }
   };
 
+  const handleDelete = async () => {
+
+  const confirmed = window.confirm(
+    "Vai tiešām vēlies dzēst šo produktu?"
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  try {
+
+    await fetch(
+      `${import.meta.env.VITE_API_URL}/api/products/${id}`,
+      {
+        method: "DELETE",
+      }
+    );
+
+    navigate("/products");
+
+  } catch (error) {
+
+    console.log(error);
+
+    alert("Neizdevās dzēst produktu");
+  }
+};
+
 
 
   if (!product) {
@@ -135,7 +164,13 @@ function ProductDetailsPage() {
           className="w-full bg-white border border-[#d8d1c7] text-[#3f3a36] rounded-2xl py-4 mt-3"
         >
           Edit Product
+        </button>
 
+        <button
+          onClick={handleDelete}
+          className="w-full bg-red-500 text-white rounded-2xl py-4 mt-3"
+          >
+            Dzēst produktu
         </button>
 
       </div>

@@ -10,6 +10,7 @@ const {
   getSales,
   getLowStockProducts,
   updateProduct,
+  deleteProduct,
 } = require("../controllers/productController");
 
 router.post("/", createProduct);
@@ -26,6 +27,6 @@ router.patch("/:id/sell", sellProduct);
 
 router.put("/:id", updateProduct);
 
-
+router.delete("/:id", deleteProduct);
 
 module.exports = router;
