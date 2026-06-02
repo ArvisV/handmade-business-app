@@ -11,7 +11,8 @@ function EditProductPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
-
+  const [image, setImage] = useState(null);
+  const [currentImage, setCurrentImage] = useState("");
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -30,6 +31,7 @@ function EditProductPage() {
         setDescription(data.description || "");
         setPrice(data.price || "");
         setQuantity(data.quantity || "");
+        setCurrentImage(data.imageUrl || "");
 
       } catch (error) {
         console.log(error);
@@ -40,42 +42,45 @@ function EditProductPage() {
 
   }, [id]);
 
-  const handleSubmit = async (e) => {
+ const handleSubmit = async (e) => {
 
-    e.preventDefault();
+  e.preventDefault();
 
-    try {
+  try {
 
-      setLoading(true);
+    setLoading(true);
 
-      await fetch(
-        `${import.meta.env.VITE_API_URL}/api/products/${id}`,
-        {
-          method: "PUT",
+    const formData = new FormData();
 
-          headers: {
-            "Content-Type": "application/json",
-          },
+    formData.append("title", title);
+    formData.append("description", description);
+    formData.append("price", price);
+    formData.append("quantity", quantity);
 
-          body: JSON.stringify({
-            title,
-            description,
-            price,
-            quantity,
-          }),
-        }
-      );
-
-      navigate(`/products/${id}`);
-
-    } catch (error) {
-
-      console.log(error);
-
-    } finally {
-
-      setLoading(false);
+    if (image) {
+      formData.append("image", image);
     }
+
+    await fetch(
+      `${import.meta.env.VITE_API_URL}/api/products/${id}`,
+      {
+        method: "PUT",
+        body: formData,
+      }
+    );
+
+    navigate(`/products/${id}`);
+
+  } catch (error) {
+
+    console.log(error);
+
+    alert("Neizdevās saglabāt izmaiņas");
+
+  } finally {
+
+    setLoading(false);
+  }
   };
 
   return (
@@ -100,6 +105,16 @@ function EditProductPage() {
         onSubmit={handleSubmit}
         className="mt-8 space-y-4"
       >
+
+      {currentImage && (
+        <div>
+          <img
+            src={`${import.meta.env.VITE_API_URL}${currentImage}`}
+            alt="Current product"
+            className="w-full h-48 object-cover rounded-2xl"
+          />
+        </div>
+      )}
 
         <input
           type="text"
@@ -131,6 +146,20 @@ function EditProductPage() {
           onChange={(e) => setQuantity(e.target.value)}
           className="w-full bg-white rounded-2xl px-4 py-4 outline-none"
         />
+
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Jauna produkta bilde
+          </label>
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImage(e.target.files[0])}
+            className="w-full bg-white rounded-2xl px-4 py-4"
+          />
+        </div>
+
 
         <button
           type="submit"

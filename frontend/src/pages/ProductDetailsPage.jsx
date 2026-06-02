@@ -120,6 +120,20 @@ function ProductDetailsPage() {
          ← Atpakaļ
       </button>
 
+      <div className="mb-6">
+        {product.imageUrl ? (
+          <img
+            src={`${import.meta.env.VITE_API_URL}${product.imageUrl}`}
+            alt={product.title}
+            className="w-full h-72 object-cover rounded-3xl"
+          />
+        ) : (
+          <div className="w-full h-72 bg-[#ece6dc] rounded-3xl flex items-center justify-center text-[#7b736d]">
+            Nav pievienota bilde
+          </div>
+        )}
+      </div>
+
       <h1 className="text-3xl text-[#3f3a36]">
         {product.title}
       </h1>

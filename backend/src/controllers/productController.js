@@ -160,8 +160,8 @@ const updateProduct = async (req, res) => {
       data: {
         title,
         description,
-        price,
-        quantity,
+        price: parseFloat(price),
+        quantity: parseInt(quantity),
         ...(imageUrl && { imageUrl }),
       },
     });
