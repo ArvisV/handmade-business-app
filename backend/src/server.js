@@ -8,6 +8,8 @@ const app = express();
 
 const path = require("path");
 
+const categoryRoutes = require("./routes/categoryRoutes");
+
 app.use(cors());
 app.use(express.json());
 
@@ -18,6 +20,7 @@ app.use(
 
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
+app.use("/api/categories", categoryRoutes);
 
 app.get("/", (req, res) => {
   res.json({

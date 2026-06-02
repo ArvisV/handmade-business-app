@@ -7,6 +7,7 @@ const createProduct = async (req, res) => {
       description,
       price,
       quantity,
+      categoryId,
     } = req.body;
 
     const imageUrl = req.file
@@ -21,6 +22,7 @@ const createProduct = async (req, res) => {
         price: parseFloat(price),
         quantity: parseInt(quantity),
         imageUrl,
+        categoryId: categoryId || null
       },
     });
 
@@ -41,6 +43,10 @@ const getProducts = async (req, res) => {
     const products = await prisma.product.findMany({
       orderBy: {
         createdAt: "desc",
+      },
+
+      include: {
+        category: true,
       },
     });
 
@@ -63,6 +69,10 @@ const getSingleProduct = async (req, res) => {
     const product = await prisma.product.findUnique({
       where: {
         id,
+      },
+
+      include: {
+        category: true,
       },
     });
 

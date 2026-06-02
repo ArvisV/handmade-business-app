@@ -1,10 +1,15 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import ProductCard from "../components/ProductCard";
 
 function ProductsPage() {
 
+  const navigate = useNavigate();
+
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [categories, setCategories] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
 
   useEffect(() => {
 
@@ -27,9 +32,37 @@ function ProductsPage() {
       }
     };
 
+
+    const fetchCategories = async () => {
+      try {
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/categories`
+        );
+
+        const data = await response.json();
+
+        setCategories(data);
+
+      } catch (error) {
+
+        console.log(error);
+      }
+    };
+
     fetchProducts();
+    fetchCategories();
 
   }, []);
+
+  const filteredProducts =
+    selectedCategory === "All"
+      ? products
+      : products.filter(
+          (product) =>
+            product.category?.name === selectedCategory
+        );
+
 
   return (
     <div className="px-5 pt-6 pb-28">
@@ -44,6 +77,13 @@ function ProductsPage() {
         <p className="text-sm text-[#7b736d] mt-1">
           {products.length} produkti noliktavā
         </p>
+
+        <button
+          onClick={() => navigate("/categories")}
+          className="mt-3 bg-white border border-[#ece6dc] px-4 py-2 rounded-xl text-sm"
+        >
+          Pārvaldīt kategorijas
+        </button>
 
       </div>
 
@@ -61,9 +101,32 @@ function ProductsPage() {
       {/* Categories */}
       <div className="flex gap-2 overflow-x-auto pb-2 mb-5">
 
-        <button className="bg-[#8c9a6d] text-white px-4 py-2 rounded-xl text-sm whitespace-nowrap">
+        <button
+          onClick={() => setSelectedCategory("All")}
+          className={`px-4 py-2 rounded-xl text-sm whitespace-nowrap ${
+            selectedCategory === "All"
+              ? "bg-[#8c9a6d] text-white"
+              : "bg-white text-[#3f3a36]"
+          }`}
+        >
           All
         </button>
+
+        {categories.map((category) => (
+          <button
+            key={category.id}
+            onClick={() =>
+              setSelectedCategory(category.name)
+            }
+            className={`px-4 py-2 rounded-xl text-sm whitespace-nowrap ${
+              selectedCategory === category.name
+                ? "bg-[#8c9a6d] text-white"
+                : "bg-white text-[#3f3a36]"
+            }`}
+          >
+            {category.name}
+          </button>
+        ))}
 
       </div>
 
@@ -77,7 +140,7 @@ function ProductsPage() {
       {/* Products */}
       <div className="space-y-3">
 
-        {products.map((product) => (
+        {filteredProducts.map((product) => (
           <ProductCard
             id={product.id}
             key={product.id}

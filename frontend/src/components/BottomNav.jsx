@@ -19,10 +19,10 @@ function BottomNav() {
       </Link>
 
       <Link
-        to="/products"
+        to="/tools"
         className="text-[#8c846f] text-sm"
       >
-        Products
+        Tools
       </Link>
 
     </nav>

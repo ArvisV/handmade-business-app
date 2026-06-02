@@ -1,15 +1,40 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function AddProductPage() {
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
-  const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [categoryId, setCategoryId] = useState("");
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+
+    const fetchCategories = async () => {
+
+      try {
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/categories`
+        );
+
+        const data = await response.json();
+
+        setCategories(data);
+
+      } catch (error) {
+
+        console.log(error);
+      }
+    };
+
+    fetchCategories();
+
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -21,6 +46,7 @@ function AddProductPage() {
       formData.append("description", description);
       formData.append("price", price);
       formData.append("quantity", quantity);
+      formData.append("categoryId", categoryId);
 
       if (image) {
         formData.append("image", image);
@@ -119,13 +145,25 @@ function AddProductPage() {
             Kategorija
           </label>
 
-          <input
-            type="text"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            placeholder="Rotas"
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
             className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
-          />
+          >
+            <option value="">
+              Izvēlies kategoriju
+            </option>
+
+            {categories.map((category) => (
+             <option
+               key={category.id}
+               value={category.id}
+             >
+               {category.name}
+             </option>
+            ))}
+          </select>
+
         </div>
 
         {/* Description */}
