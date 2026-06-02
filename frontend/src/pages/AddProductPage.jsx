@@ -7,43 +7,44 @@ function AddProductPage() {
   const [quantity, setQuantity] = useState("");
   const [category, setCategory] = useState("");
   const [description, setDescription] = useState("");
+  const [image, setImage] = useState(null);
+
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  try {
+    try {
+      const formData = new FormData();
 
-    const response = await fetch(
-      `${import.meta.env.VITE_API_URL}/api/products`,
-      {
-        method: "POST",
+      formData.append("title", title);
+      formData.append("description", description);
+      formData.append("price", price);
+      formData.append("quantity", quantity);
 
-        headers: {
-          "Content-Type": "application/json",
-        },
-
-        body: JSON.stringify({
-          title,
-          description,
-          price,
-          quantity,
-        }),
+      if (image) {
+        formData.append("image", image);
       }
-    );
 
-    if (!response.ok) {
-      throw new Error("Failed to create product");
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/products`,
+        {
+          method: "POST",
+          body: formData,
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to create product");
+      }
+
+      navigate("/products");
+
+    } catch (error) {
+      console.log(error);
+      alert("Kļūda pievienojot produktu");
     }
-
-    navigate("/products");
-
-  } catch (error) {
-    console.log(error);
-
-    alert("Kļūda pievienojot produktu");
-  }
-};
+  };
 
   return (
     <div className="px-5 pt-6 pb-28">
@@ -139,6 +140,20 @@ function AddProductPage() {
             placeholder="Īss produkta apraksts..."
             rows="4"
             className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36] resize-none"
+          />
+        </div>
+
+        {/* Image Upload */}
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Produkta bilde
+          </label>
+
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(e) => setImage(e.target.files[0])}
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3"
           />
         </div>
 

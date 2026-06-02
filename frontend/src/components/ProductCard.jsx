@@ -17,11 +17,19 @@ function ProductCard({
       className="bg-white rounded-2xl p-3 cursor-pointer flex gap-3 items-center"
     >
 
-      <img
-        src={image}
-        alt={title}
-        className="w-16 h-16 rounded-xl object-cover"
-      />
+      {image ? (
+        <img
+          src={image}
+          alt={title}
+          className="w-16 h-16 rounded-xl object-cover"
+        />
+      ) : (
+        <div className="w-16 h-16 rounded-xl bg-[#ece6dc] flex items-center justify-center text-xs text-[#7b736d]">
+          Nav
+          <br />
+          bildes
+        </div>       
+       )}
 
       <div className="flex-1">
 

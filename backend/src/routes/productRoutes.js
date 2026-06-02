@@ -2,6 +2,8 @@ const express = require("express");
 
 const router = express.Router();
 
+const upload = require("../../middleware/upload");
+
 const {
   createProduct,
   getProducts,
@@ -13,7 +15,11 @@ const {
   deleteProduct,
 } = require("../controllers/productController");
 
-router.post("/", createProduct);
+router.post(
+  "/",
+  upload.single("image"),
+  createProduct
+);
 
 router.get("/", getProducts);
 
@@ -25,7 +31,11 @@ router.get("/:id", getSingleProduct);
 
 router.patch("/:id/sell", sellProduct);
 
-router.put("/:id", updateProduct);
+router.put(
+  "/:id",
+  upload.single("image"),
+  updateProduct
+);
 
 router.delete("/:id", deleteProduct);
 

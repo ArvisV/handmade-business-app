@@ -84,7 +84,11 @@ function ProductsPage() {
             title={product.title}
             price={product.price}
             stock={product.quantity}
-            image="https://images.unsplash.com/photo-1521572267360-ee0c2909d518"
+            image={
+              product.imageUrl
+                ? `${import.meta.env.VITE_API_URL}${product.imageUrl}`
+                : null
+            }
           />
         ))}
 

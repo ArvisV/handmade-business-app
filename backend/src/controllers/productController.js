@@ -9,12 +9,18 @@ const createProduct = async (req, res) => {
       quantity,
     } = req.body;
 
+    const imageUrl = req.file
+      ? `/uploads/products/${req.file.filename}`
+      : null;
+
+
     const product = await prisma.product.create({
       data: {
         title,
         description,
         price: parseFloat(price),
         quantity: parseInt(quantity),
+        imageUrl,
       },
     });
 
@@ -142,6 +148,10 @@ const updateProduct = async (req, res) => {
       quantity,
     } = req.body;
 
+    const imageUrl = req.file
+      ? `/uploads/products/${req.file.filename}`
+      : undefined;
+
     const updatedProduct = await prisma.product.update({
       where: {
         id,
@@ -152,6 +162,7 @@ const updateProduct = async (req, res) => {
         description,
         price,
         quantity,
+        ...(imageUrl && { imageUrl }),
       },
     });
 
