@@ -10,6 +10,7 @@ function ProductsPage() {
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchTerm, setSearchTerm] = useState("");
 
   useEffect(() => {
 
@@ -55,13 +56,21 @@ function ProductsPage() {
 
   }, []);
 
-  const filteredProducts =
-    selectedCategory === "All"
-      ? products
-      : products.filter(
-          (product) =>
-            product.category?.name === selectedCategory
-        );
+  const filteredProducts = products.filter((product) => {
+  const matchesCategory =
+    selectedCategory === "All" ||
+    product.category?.name === selectedCategory;
+
+  const matchesSearch =
+    product.title
+      ?.toLowerCase()
+      .includes(searchTerm.toLowerCase()) ||
+    product.description
+      ?.toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+  return matchesCategory && matchesSearch;
+});
 
 
   return (
@@ -93,6 +102,8 @@ function ProductsPage() {
         <input
           type="text"
           placeholder="Meklēt produktus..."
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
           className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
         />
 
