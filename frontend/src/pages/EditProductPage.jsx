@@ -14,6 +14,8 @@ function EditProductPage() {
   const [image, setImage] = useState(null);
   const [currentImage, setCurrentImage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const [categoryId, setCategoryId] = useState("");
 
   useEffect(() => {
 
@@ -31,6 +33,7 @@ function EditProductPage() {
         setDescription(data.description || "");
         setPrice(data.price || "");
         setQuantity(data.quantity || "");
+        setCategoryId(data.categoryId || "");
         setCurrentImage(data.imageUrl || "");
 
       } catch (error) {
@@ -38,9 +41,27 @@ function EditProductPage() {
       }
     };
 
+    const fetchCategories = async () => {
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/categories`
+        );
+
+        const data = await response.json();
+
+        setCategories(data);
+
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
     fetchProduct();
+    fetchCategories();
 
   }, [id]);
+
+
 
  const handleSubmit = async (e) => {
 
@@ -56,6 +77,7 @@ function EditProductPage() {
     formData.append("description", description);
     formData.append("price", price);
     formData.append("quantity", quantity);
+    formData.append("categoryId", categoryId);
 
     if (image) {
       formData.append("image", image);
@@ -146,6 +168,25 @@ function EditProductPage() {
           onChange={(e) => setQuantity(e.target.value)}
           className="w-full bg-white rounded-2xl px-4 py-4 outline-none"
         />
+
+        <select
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          className="w-full bg-white rounded-2xl px-4 py-4 outline-none"
+        >
+          <option value="">
+            Bez kategorijas
+          </option>
+
+          {categories.map((category) => (
+            <option
+              key={category.id}
+              value={category.id}
+            >
+              {category.name}
+            </option>
+          ))}
+        </select>
 
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">

@@ -1,15 +1,12 @@
 import { useEffect, useState } from "react";
 
 function CategoriesPage() {
-
   const [categories, setCategories] = useState([]);
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(true);
 
   const fetchCategories = async () => {
-
     try {
-
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/categories`
       );
@@ -17,13 +14,9 @@ function CategoriesPage() {
       const data = await response.json();
 
       setCategories(data);
-
     } catch (error) {
-
       console.log(error);
-
     } finally {
-
       setLoading(false);
     }
   };
@@ -33,7 +26,6 @@ function CategoriesPage() {
   }, []);
 
   const handleCreate = async (e) => {
-
     e.preventDefault();
 
     if (!name.trim()) {
@@ -41,16 +33,13 @@ function CategoriesPage() {
     }
 
     try {
-
       await fetch(
         `${import.meta.env.VITE_API_URL}/api/categories`,
         {
           method: "POST",
-
           headers: {
             "Content-Type": "application/json",
           },
-
           body: JSON.stringify({
             name,
           }),
@@ -60,15 +49,12 @@ function CategoriesPage() {
       setName("");
 
       fetchCategories();
-
     } catch (error) {
-
       console.log(error);
     }
   };
 
   const handleDelete = async (id) => {
-
     const confirmed = window.confirm(
       "Vai dzēst kategoriju?"
     );
@@ -78,25 +64,29 @@ function CategoriesPage() {
     }
 
     try {
-
-      await fetch(
+      const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/categories/${id}`,
         {
           method: "DELETE",
         }
       );
 
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message);
+        return;
+      }
+
       fetchCategories();
-
     } catch (error) {
-
       console.log(error);
+      alert("Neizdevās dzēst kategoriju");
     }
   };
 
   return (
     <div className="px-5 pt-6 pb-28">
-
       <h1 className="text-3xl font-light tracking-tight text-[#3f3a36]">
         Categories
       </h1>
@@ -109,7 +99,6 @@ function CategoriesPage() {
         onSubmit={handleCreate}
         className="mt-6 flex gap-2"
       >
-
         <input
           type="text"
           value={name}
@@ -124,7 +113,6 @@ function CategoriesPage() {
         >
           +
         </button>
-
       </form>
 
       {loading && (
@@ -134,17 +122,26 @@ function CategoriesPage() {
       )}
 
       <div className="mt-6 space-y-3">
-
         {categories.map((category) => (
-
           <div
             key={category.id}
             className="bg-white rounded-2xl p-4 flex items-center justify-between"
           >
+            <div>
+              <p className="text-[#3f3a36] font-medium text-lg">
+                {category.name}
+              </p>
 
-            <span className="text-[#3f3a36]">
-              {category.name}
-            </span>
+              <p
+                className={`text-xs ${
+                  category._count?.products > 0
+                  ? "text-[#8c9a6d]"
+                  : "text-[#7b736d]"
+                }`}
+              >
+                {category._count?.products || 0} produkti
+              </p>
+            </div>
 
             <button
               onClick={() => handleDelete(category.id)}
@@ -152,13 +149,9 @@ function CategoriesPage() {
             >
               Dzēst
             </button>
-
           </div>
-
         ))}
-
       </div>
-
     </div>
   );
 }

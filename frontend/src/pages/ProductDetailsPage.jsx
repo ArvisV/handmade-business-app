@@ -111,7 +111,7 @@ function ProductDetailsPage() {
   }
 
   return (
-    <div className="p-5">
+    <div className="p-5 pb-32">
 
       <button
         onClick={() => navigate(-1)}
@@ -168,6 +168,18 @@ function ProductDetailsPage() {
 
         </div>
 
+        <div className="bg-white rounded-2xl p-4">
+
+          <p className="text-sm text-[#7b736d]">
+            Kategorija
+          </p>
+
+          <h2 className="text-xl">
+            {product.category?.name || "Nav norādīta"}
+          </h2>
+
+        </div>
+
         <button
           onClick={sellProduct}
           disabled={loading}
@@ -189,7 +201,7 @@ function ProductDetailsPage() {
 
         <button
           onClick={handleDelete}
-          className="w-full bg-red-500 text-white rounded-2xl py-4 mt-3"
+          className="w-full bg-red-500 text-white rounded-2xl py-4 mt-8"
           >
             Dzēst produktu
         </button>

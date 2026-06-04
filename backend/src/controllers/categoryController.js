@@ -7,6 +7,14 @@ const getCategories = async (req, res) => {
       orderBy: {
         name: "asc",
       },
+
+      include: {
+        _count: {
+          select: {
+            products: true,
+          },
+        },
+      },
     });
 
     res.json(categories);
@@ -20,6 +28,9 @@ const getCategories = async (req, res) => {
     });
   }
 };
+
+    
+
 
 const createCategory = async (req, res) => {
   try {
@@ -76,6 +87,19 @@ const deleteCategory = async (req, res) => {
   try {
 
     const { id } = req.params;
+
+    const productsCount = await prisma.product.count({
+      where: {
+        categoryId: id,
+      },
+    });
+
+    if (productsCount > 0) {
+      return res.status(400).json({
+        message:
+          "Kategoriju nevar dzēst, jo tai ir piesaistīti produkti",
+      });
+    }
 
     await prisma.category.delete({
       where: {

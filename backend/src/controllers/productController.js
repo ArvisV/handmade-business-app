@@ -156,6 +156,7 @@ const updateProduct = async (req, res) => {
       description,
       price,
       quantity,
+      categoryId,
     } = req.body;
 
     const imageUrl = req.file
@@ -172,6 +173,7 @@ const updateProduct = async (req, res) => {
         description,
         price: parseFloat(price),
         quantity: parseInt(quantity),
+        categoryId: categoryId || null,
         ...(imageUrl && { imageUrl }),
       },
     });
