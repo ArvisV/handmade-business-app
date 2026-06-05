@@ -1,0 +1,185 @@
+import { useEffect, useState } from "react";
+
+function SalesPage() {
+
+  const [sales, setSales] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const currentDate = new Date();
+
+  const currentMonthSales = sales.filter((sale) => {
+    const saleDate = new Date(sale.createdAt);
+
+    return (
+      saleDate.getMonth() === currentDate.getMonth() &&
+      saleDate.getFullYear() === currentDate.getFullYear()
+    );
+  });
+
+  const monthlyRevenue = currentMonthSales.reduce(
+    (total, sale) => total + sale.price * sale.quantity,
+    0
+  );
+
+  const monthlySalesCount = currentMonthSales.reduce(
+    (total, sale) => total + sale.quantity,
+    0
+  );
+
+  const productStats = {};
+
+  currentMonthSales.forEach((sale) => {
+    const title = sale.product?.title;
+
+    if (!title) return;
+
+    productStats[title] =
+      (productStats[title] || 0) + sale.quantity;
+  });
+
+  const topProduct =
+    Object.entries(productStats).sort(
+      (a, b) => b[1] - a[1]
+    )[0];
+
+  const monthName = currentDate.toLocaleDateString(
+    "lv-LV",
+    {
+      month: "long",
+      year: "numeric",
+    }
+  );
+
+  useEffect(() => {
+
+    const fetchSales = async () => {
+
+      try {
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/sales`
+        );
+
+        const data = await response.json();
+
+        setSales(data);
+
+      } catch (error) {
+
+        console.log(error);
+
+      } finally {
+
+        setLoading(false);
+      }
+    };
+
+    fetchSales();
+
+  }, []);
+
+  return (
+    <div className="px-5 pt-6 pb-28">
+
+      <h1 className="text-3xl font-light tracking-tight text-[#3f3a36]">
+        Sales
+      </h1>
+
+      <p className="text-sm text-[#7b736d] mt-1">
+        Mēneša pārdošanas pārskats
+      </p>
+
+      <div className="bg-white rounded-2xl p-5 mt-6">
+
+        <p className="text-sm text-[#7b736d]">
+          {monthName}
+        </p>
+
+        <div className="mt-4 space-y-4">
+
+          <div>
+            <p className="text-xs text-[#7b736d]">
+              Ieņēmumi
+            </p>
+
+            <p className="text-3xl text-[#3f3a36] font-medium">
+              €{monthlyRevenue.toFixed(2)}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-[#7b736d]">
+              Pārdoti
+            </p>
+
+            <p className="text-xl text-[#3f3a36] font-medium">
+              {monthlySalesCount}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-[#7b736d]">
+              Top produkts
+            </p>
+
+            <p className="text-lg text-[#3f3a36] font-medium">
+              {topProduct?.[0] || "-"}
+            </p>
+
+            <p className="text-xs text-[#7b736d]">
+              {topProduct?.[1] || 0} pārdošanas
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+      <h2 className="text-lg text-[#3f3a36] mt-6 mb-3">
+        Pārdošanas atskaite
+      </h2>
+
+      {loading && (
+        <p className="mt-6">
+          Loading...
+        </p>
+      )}
+
+      <div className="mt-6 space-y-3">
+
+        {sales.map((sale) => (
+
+          <div
+            key={sale.id}
+            className="bg-white rounded-2xl p-4"
+          >
+
+            <h3 className="text-[#3f3a36] font-medium">
+              {sale.product?.title}
+            </h3>
+
+            <p className="text-sm text-[#7b736d] mt-1">
+              {sale.quantity} gab.
+            </p>
+
+            <p className="text-sm text-[#7b736d]">
+              €{sale.price}
+            </p>
+
+            <p className="text-xs text-[#7b736d] mt-2">
+              {new Date(
+                sale.createdAt
+              ).toLocaleDateString("lv-LV")}
+            </p>
+
+          </div>
+
+        ))}
+
+      </div>
+
+    </div>
+  );
+}
+
+export default SalesPage;

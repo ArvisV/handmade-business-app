@@ -18,6 +18,19 @@ function ToolsPage() {
       <div className="mt-6 space-y-3">
 
         <button
+          onClick={() => navigate("/sales")}
+          className="w-full bg-white rounded-2xl p-4 text-left"
+        >
+          <h3 className="text-[#3f3a36] font-medium">
+            Sales
+          </h3>
+
+          <p className="text-sm text-[#7b736d] mt-1">
+            Pārdošanas vēsture
+          </p>
+        </button>
+
+        <button
           onClick={() => navigate("/categories")}
           className="w-full bg-white rounded-2xl p-4 text-left"
         >

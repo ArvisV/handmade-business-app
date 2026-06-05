@@ -9,6 +9,7 @@ import SaleCard from "./components/SaleCard";
 import EditProductPage from "./pages/EditProductPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import ToolsPage from "./pages/ToolsPage";
+import SalesPage from "./pages/SalesPage";
 
 function App() {
   return (
@@ -19,6 +20,11 @@ function App() {
         <Route
           path="/tools"
           element={<ToolsPage />}
+        />
+
+        <Route
+          path="/sales"
+          element={<SalesPage />}
         />
 
         <Route
