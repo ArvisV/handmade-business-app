@@ -12,6 +12,8 @@ function DashboardPage() {
 
   const [lowStock, setLowStock] = useState([]);
 
+  const [allSales, setAllSales] = useState([]);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -50,10 +52,74 @@ function DashboardPage() {
       }
     };
 
+    const fetchAllSales = async () => {
+
+      try {
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/sales`
+        );
+
+        const data = await response.json();
+
+        setAllSales(data);
+
+      } catch (error) {
+
+        console.log(error);
+      }
+    };
+
     fetchSales();
     fetchLowStock();
+    fetchAllSales();
 
   }, []);
+
+  const currentDate = new Date();
+
+  const currentMonthSales = allSales.filter((sale) => {
+    const saleDate = new Date(sale.createdAt);
+
+    return (
+      saleDate.getMonth() === currentDate.getMonth() &&
+      saleDate.getFullYear() === currentDate.getFullYear()
+    );
+  });
+
+  const monthlyRevenue = currentMonthSales.reduce(
+    (total, sale) => total + sale.price * sale.quantity,
+    0
+  );
+
+  const monthlySalesCount = currentMonthSales.reduce(
+    (total, sale) => total + sale.quantity,
+    0
+  );
+
+  const productStats = {};
+
+  currentMonthSales.forEach((sale) => {
+    const title = sale.product?.title;
+
+    if (!title) return;
+
+    productStats[title] =
+      (productStats[title] || 0) + sale.quantity;
+  });
+
+  const topProduct =
+    Object.entries(productStats).sort(
+      (a, b) => b[1] - a[1]
+    )[0];
+
+  const monthName = currentDate.toLocaleDateString(
+    "lv-LV",
+    {
+      month: "long",
+      year: "numeric",
+    }
+  );
 
   return (
     <div className="px-5 pt-6 pb-28">
@@ -65,6 +131,52 @@ function DashboardPage() {
       <p className="text-sm text-[#7b736d] mt-1">
         Pārskats par tavu biznesu
       </p>
+
+      <div className="bg-white rounded-2xl p-5 mt-6">
+
+        <p className="text-sm text-[#7b736d]">
+          {monthName}
+        </p>
+
+        <div className="mt-4 space-y-4">
+
+          <div>
+            <p className="text-xs text-[#7b736d]">
+              Ieņēmumi
+            </p>
+
+            <p className="text-3xl text-[#3f3a36] font-medium">
+              €{monthlyRevenue.toFixed(2)}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-[#7b736d]">
+              Pārdoti
+            </p>
+
+            <p className="text-xl text-[#3f3a36] font-medium">
+              {monthlySalesCount}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-[#7b736d]">
+              Top produkts
+            </p>
+
+            <p className="text-lg text-[#3f3a36] font-medium">
+              {topProduct?.[0] || "-"}
+            </p>
+
+            <p className="text-xs text-[#7b736d]">
+              {topProduct?.[1] || 0} pārdošanas
+            </p>
+          </div>
+
+        </div>
+
+      </div>
 
       <div className="flex gap-3 mt-5 mb-6">
 
@@ -91,6 +203,26 @@ function DashboardPage() {
 
     </div>
 
+    <div className="mt-8">
+
+        <h2 className="text-lg text-[#3f3a36] mb-4">
+          ⚠️ Drīz beigsies
+        </h2>
+
+        <div className="space-y-3">
+
+          {lowStock.map((product) => (
+
+            <LowStockCard
+              key={product.id}
+              title={product.title}
+              quantity={product.quantity}
+            />
+
+          ))}
+        </div>
+      </div>
+
       {/* Recent Sales */}
       <div className="mt-8">
 
@@ -114,25 +246,6 @@ function DashboardPage() {
 
       </div>
 
-      <div className="mt-8">
-
-        <h2 className="text-lg text-[#3f3a36] mb-4">
-          ⚠️ Drīz beigsies
-        </h2>
-
-        <div className="space-y-3">
-
-          {lowStock.map((product) => (
-
-            <LowStockCard
-              key={product.id}
-              title={product.title}
-              quantity={product.quantity}
-            />
-
-          ))}
-        </div>
-      </div>
 
     </div>
   );
