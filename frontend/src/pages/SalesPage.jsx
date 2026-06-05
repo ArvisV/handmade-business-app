@@ -4,31 +4,48 @@ function SalesPage() {
 
   const [sales, setSales] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [selectedMonth, setSelectedMonth] = useState("");
 
   const currentDate = new Date();
 
-  const currentMonthSales = sales.filter((sale) => {
+  const availableMonths = [
+    ...new Set(
+      sales.map((sale) => {
+        const date = new Date(sale.createdAt);
+
+        return `${date.getFullYear()}-${String(
+          date.getMonth() + 1
+        ).padStart(2, "0")}`;
+      })
+    ),
+  ].sort().reverse();
+
+  const filteredSales = sales.filter((sale) => {
+    if (!selectedMonth) return true;
+
     const saleDate = new Date(sale.createdAt);
 
-    return (
-      saleDate.getMonth() === currentDate.getMonth() &&
-      saleDate.getFullYear() === currentDate.getFullYear()
-    );
+    const saleMonth =
+      `${saleDate.getFullYear()}-${String(
+        saleDate.getMonth() + 1
+      ).padStart(2, "0")}`;
+
+    return saleMonth === selectedMonth;
   });
 
-  const monthlyRevenue = currentMonthSales.reduce(
+  const monthlyRevenue = filteredSales.reduce(
     (total, sale) => total + sale.price * sale.quantity,
     0
   );
 
-  const monthlySalesCount = currentMonthSales.reduce(
+  const monthlySalesCount = filteredSales.reduce(
     (total, sale) => total + sale.quantity,
     0
   );
 
   const productStats = {};
 
-  currentMonthSales.forEach((sale) => {
+  filteredSales.forEach((sale) => {
     const title = sale.product?.title;
 
     if (!title) return;
@@ -41,6 +58,17 @@ function SalesPage() {
     Object.entries(productStats).sort(
       (a, b) => b[1] - a[1]
     )[0];
+
+  const formatMonthName = (monthValue) => {
+    const [year, month] = monthValue.split("-");
+
+    const date = new Date(year, month - 1);
+
+    return date.toLocaleDateString("lv-LV", {
+      month: "long",
+      year: "numeric",
+    });
+  };
 
   const monthName = currentDate.toLocaleDateString(
     "lv-LV",
@@ -63,6 +91,16 @@ function SalesPage() {
         const data = await response.json();
 
         setSales(data);
+
+        if (data.length > 0) {
+          const latestSale = new Date(data[0].createdAt);
+
+          setSelectedMonth(
+            `${latestSale.getFullYear()}-${String(
+              latestSale.getMonth() + 1
+            ).padStart(2, "0")}`
+          );
+        }
 
       } catch (error) {
 
@@ -89,10 +127,37 @@ function SalesPage() {
         Mēneša pārdošanas pārskats
       </p>
 
+      <div className="mt-6">
+
+        <label className="block text-sm text-[#7b736d] mb-2">
+          Periods
+        </label>
+
+        <select
+          value={selectedMonth}
+          onChange={(e) =>
+            setSelectedMonth(e.target.value)
+          }
+          className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none"
+        >
+          {availableMonths.map((month) => (
+            <option
+              key={month}
+              value={month}
+            >
+              {formatMonthName(month)}
+            </option>
+          ))}
+        </select>
+
+      </div>
+
       <div className="bg-white rounded-2xl p-5 mt-6">
 
         <p className="text-sm text-[#7b736d]">
-          {monthName}
+          {selectedMonth
+            ? formatMonthName(selectedMonth)
+            : monthName}
         </p>
 
         <div className="mt-4 space-y-4">
@@ -147,7 +212,7 @@ function SalesPage() {
 
       <div className="mt-6 space-y-3">
 
-        {sales.map((sale) => (
+        {filteredSales.map((sale) => (
 
           <div
             key={sale.id}
