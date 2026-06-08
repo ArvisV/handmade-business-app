@@ -6,6 +6,7 @@ const createProduct = async (req, res) => {
       title,
       description,
       price,
+      costPrice,
       quantity,
       categoryId,
     } = req.body;
@@ -20,6 +21,7 @@ const createProduct = async (req, res) => {
         title,
         description,
         price: parseFloat(price),
+        costPrice: parseFloat(costPrice || 0),
         quantity: parseInt(quantity),
         imageUrl,
         categoryId: categoryId || null
@@ -85,6 +87,7 @@ const getSingleProduct = async (req, res) => {
     res.json(product);
 
   } catch (error) {
+
     console.log(error);
 
     res.status(500).json({
@@ -98,6 +101,8 @@ const sellProduct = async (req, res) => {
 
     const { id } = req.params;
 
+    const { quantity, price } = req.body;
+
     const product = await prisma.product.findUnique({
       where: {
         id,
@@ -110,9 +115,15 @@ const sellProduct = async (req, res) => {
       });
     }
 
-    if (product.quantity <= 0) {
+    if (!quantity || !price) {
       return res.status(400).json({
-        message: "Product out of stock",
+        message: "Nav norādīts daudzums vai cena",
+      });
+    }
+
+    if (product.quantity < Number(quantity)) {
+      return res.status(400).json({
+        message: "Nepietiek produktu noliktavā",
       });
     }
 
@@ -121,14 +132,19 @@ const sellProduct = async (req, res) => {
         id,
       },
       data: {
-        quantity: product.quantity - 1,
+        quantity:
+          product.quantity - Number(quantity),
       },
     });
 
     await prisma.sale.create({
       data: {
-        quantity: 1,
-        price: product.price,
+        quantity: Number(quantity),
+        price: Number(price),
+        costPrice: product.costPrice,
+        profit:
+          (Number(price) - product.costPrice) *
+          Number(quantity),
         source: "MANUAL",
         productId: product.id,
       },
@@ -155,6 +171,7 @@ const updateProduct = async (req, res) => {
       title,
       description,
       price,
+      costPrice,
       quantity,
       categoryId,
     } = req.body;
@@ -172,6 +189,7 @@ const updateProduct = async (req, res) => {
         title,
         description,
         price: parseFloat(price),
+        costPrice: parseFloat(costPrice || 0),
         quantity: parseInt(quantity),
         categoryId: categoryId || null,
         ...(imageUrl && { imageUrl }),
