@@ -6,6 +6,14 @@ import LowStockCard from "../components/LowStockCard";
 
 import { useNavigate } from "react-router-dom";
 
+import {
+  Wallet,
+  Package,
+  TrendingUp,
+  ShoppingCart,
+  Store,
+} from "lucide-react";
+
 function DashboardPage() {
 
   const [sales, setSales] = useState([]);
@@ -15,6 +23,12 @@ function DashboardPage() {
   const [allSales, setAllSales] = useState([]);
 
   const navigate = useNavigate();
+
+  const [productsCount, setProductsCount] = useState(0);
+
+  const [stockCount, setStockCount] = useState(0);
+
+  const [products, setProducts] = useState([]);
 
   useEffect(() => {
 
@@ -52,6 +66,32 @@ function DashboardPage() {
       }
     };
 
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/products`
+        );
+
+        const data = await response.json();
+
+        setProducts(data);
+
+        setProductsCount(data.length);
+
+        const totalStock = data.reduce(
+          (total, product) => total + product.quantity,
+          0
+        );
+
+        setStockCount(totalStock);
+
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+
+
     const fetchAllSales = async () => {
 
       try {
@@ -73,6 +113,7 @@ function DashboardPage() {
     fetchSales();
     fetchLowStock();
     fetchAllSales();
+    fetchProducts();
 
   }, []);
 
@@ -94,6 +135,63 @@ function DashboardPage() {
 
   const monthlySalesCount = currentMonthSales.reduce(
     (total, sale) => total + sale.quantity,
+    0
+  );
+
+  const monthlyCosts = currentMonthSales.reduce(
+    (total, sale) =>
+      total + (sale.costPrice || 0) * sale.quantity,
+    0
+  );
+
+  const monthlyProfit = currentMonthSales.reduce(
+    (total, sale) =>
+      total + (sale.profit || 0),
+    0
+  );
+
+  const totalRevenue = allSales.reduce(
+    (total, sale) =>
+      total + sale.price * sale.quantity,
+    0
+  );
+
+  const totalCosts = allSales.reduce(
+    (total, sale) =>
+      total +
+      (sale.costPrice || 0) *
+        sale.quantity,
+    0
+  );
+
+  const totalProfit = allSales.reduce(
+    (total, sale) =>
+      total + (sale.profit || 0),
+    0
+  );
+
+  const totalSalesCount = allSales.reduce(
+    (total, sale) =>
+      total + sale.quantity,
+    0
+  );
+
+  const inventoryValue = products.reduce(
+    (total, product) =>
+      total +
+      (product.costPrice || 0) *
+        product.quantity,
+    0
+  );
+
+  const potentialProfit = products.reduce(
+    (total, product) =>
+      total +
+      (
+        (product.price || 0) -
+        (product.costPrice || 0)
+      ) *
+        product.quantity,
     0
   );
 
@@ -121,6 +219,11 @@ function DashboardPage() {
     }
   );
 
+  const totalSoldCount = allSales.reduce(
+    (total, sale) => total + sale.quantity,
+    0
+  );
+
   return (
     <div className="px-5 pt-6 pb-28">
 
@@ -132,48 +235,100 @@ function DashboardPage() {
         Pārskats par tavu biznesu
       </p>
 
-      <div className="bg-white rounded-2xl p-5 mt-6">
+      <div className="grid grid-cols-2 gap-3 mt-6">
 
-        <p className="text-sm text-[#7b736d]">
-          {monthName}
-        </p>
-
-        <div className="mt-4 space-y-4">
-
-          <div>
-            <p className="text-xs text-[#7b736d]">
-              Ieņēmumi
-            </p>
-
-            <p className="text-3xl text-[#3f3a36] font-medium">
-              €{monthlyRevenue.toFixed(2)}
-            </p>
+        <div className="bg-white rounded-3xl p-4">
+          <div className="w-10 h-10 rounded-xl bg-[#f3eee6] flex items-center justify-center">
+            <Wallet size={18} className="text-[#8c9a6d]" />
           </div>
 
-          <div>
-            <p className="text-xs text-[#7b736d]">
-              Pārdoti
-            </p>
+          <p className="text-xs text-[#7b736d] mt-3">
+            Ieņēmumi
+          </p>
 
-            <p className="text-xl text-[#3f3a36] font-medium">
-              {monthlySalesCount}
-            </p>
+          <p className="text-[10px] text-[#a39b94]">
+            {monthName}
+          </p>
+
+          <h2 className="text-xl font-medium">
+            €{monthlyRevenue.toFixed(2)}
+          </h2>
+
+          <p className="text-[11px] text-[#8c9a6d] mt-2">
+            Kopā €{totalRevenue.toFixed(2)}
+          </p>
+
+        </div>
+
+        <div className="bg-white rounded-3xl p-4">
+          <div className="w-10 h-10 rounded-xl bg-[#f3eee6] flex items-center justify-center">
+            <Package size={18} className="text-[#8c9a6d]" />
           </div>
 
-          <div>
-            <p className="text-xs text-[#7b736d]">
-              Top produkts
+          <p className="text-xs text-[#7b736d] mt-3">
+            Produktu pašizmaksa
+          </p>
+
+          <h2 className="text-xl font-medium">
+            €{inventoryValue.toFixed(2)}
+          </h2>
+
+          <div className="mt-2">
+            <p className="text-[10px] text-[#7b736d]">
+              Potenciālā peļņa
             </p>
 
-            <p className="text-lg text-[#3f3a36] font-medium">
-              {topProduct?.[0] || "-"}
-            </p>
-
-            <p className="text-xs text-[#7b736d]">
-              {topProduct?.[1] || 0} pārdošanas
+            <p className="text-[11px] text-[#8c9a6d] font-medium">
+              €{potentialProfit.toFixed(2)}
             </p>
           </div>
+          
+        </div>
 
+        <div className="bg-white rounded-3xl p-4">
+          <div className="w-10 h-10 rounded-xl bg-[#f3eee6] flex items-center justify-center">
+            <TrendingUp size={18} className="text-[#8c9a6d]" />
+          </div>
+
+          <p className="text-xs text-[#7b736d] mt-3">
+            Peļņa
+          </p>
+
+          <p className="text-[10px] text-[#a39b94]">
+            {monthName}
+          </p>
+
+          <h2 className="text-xl font-medium text-[#8c9a6d]">
+            €{monthlyProfit.toFixed(2)}
+          </h2>
+
+          <p className="text-[11px] text-[#8c9a6d] mt-2">
+            Kopā €{totalProfit.toFixed(2)}
+          </p>
+        </div>
+
+        <div className="bg-white rounded-3xl p-4">
+          <div className="w-10 h-10 rounded-xl bg-[#f3eee6] flex items-center justify-center">
+            <ShoppingCart size={18} className="text-[#8c9a6d]" />
+          </div>
+
+          <p className="text-xs text-[#7b736d] mt-3">
+            Pārdoti
+          </p>
+
+          <p className="text-[10px] text-[#a39b94]">
+            {monthName}
+          </p>
+
+          <h2 className="text-xl font-medium">
+            {monthlySalesCount}
+          </h2>
+
+          
+          <p className="text-[11px] text-[#8c9a6d] mt-2">
+            Kopā {totalSoldCount}
+          </p>
+          
         </div>
 
       </div>
@@ -182,9 +337,23 @@ function DashboardPage() {
 
         <button
           onClick={() => navigate("/products")}
-          className="flex-1 bg-white rounded-2xl p-4 text-left shadow-sm"
+          className=" relative flex-1 bg-white rounded-2xl p-4 text-left shadow-sm"
         >
-          <p className="text-lg">📦</p>
+          <div className="w-10 h-10 rounded-xl bg-[#f3eee6] flex items-center justify-center">
+            <Package size={18} className="text-[#8c9a6d]" />
+          </div>
+          <div
+            className="absolute top-3 right-3 bg-[#8c9a6d] text-white text-xs font-medium min-w-[24px] h-6 px-2 rounded-full flex items-center justify-center"
+          >
+            {productsCount}
+          </div>
+
+          <div
+            className="absolute top-10 right-3 bg-[#d9c49a] text-[#3f3a36] text-xs font-medium min-w-[24px] h-6 px-2 rounded-full flex items-center justify-center"
+          >
+            {stockCount}
+          
+          </div>
 
           <p className="text-sm font-medium text-[#3f3a36] mt-1">
             Produkti
@@ -194,7 +363,9 @@ function DashboardPage() {
         <button
           className="flex-1 bg-white rounded-2xl p-4 text-left shadow-sm opacity-60"
         >
-          <p className="text-lg">🏪</p>
+          <div className="w-10 h-10 rounded-xl bg-[#f3eee6] flex items-center justify-center">
+            <Store size={18} className="text-[#8c9a6d]" />
+          </div>
 
           <p className="text-sm font-medium text-[#3f3a36] mt-1">
             Tirdziņi

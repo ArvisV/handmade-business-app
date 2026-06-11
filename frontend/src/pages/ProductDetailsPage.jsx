@@ -12,6 +12,12 @@ function ProductDetailsPage() {
 
   const [loading, setLoading] = useState(false);
 
+  const [showSaleModal, setShowSaleModal] = useState(false);
+
+  const [saleQuantity, setSaleQuantity] = useState(1);
+
+  const [salePrice, setSalePrice] = useState("");
+
   useEffect(() => {
 
     const fetchProduct = async () => {
@@ -70,6 +76,42 @@ function ProductDetailsPage() {
       setLoading(false);
     }
   };
+  
+  const confirmSale = async () => {
+    try {
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/products/${id}/sell`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            quantity: Number(saleQuantity),
+            price: Number(salePrice),
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        alert(data.message);
+        return;
+      }
+
+      setProduct(data);
+
+      setShowSaleModal(false);
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert("Kļūda saglabājot pārdošanu");
+    }
+  };
 
   const handleDelete = async () => {
 
@@ -109,6 +151,26 @@ function ProductDetailsPage() {
       </div>
     );
   }
+
+  const profitPerUnit =
+    Number(salePrice || 0) -
+    Number(product?.costPrice || 0);
+
+  const totalProfit =
+    profitPerUnit *
+    Number(saleQuantity || 0);
+
+  const productProfit =
+    Number(product.price || 0) -
+    Number(product.costPrice || 0);
+
+  const inventoryValue =
+    Number(product.costPrice || 0) *
+    Number(product.quantity || 0);
+
+  const potentialProfit =
+    productProfit *
+    Number(product.quantity || 0);
 
   return (
     <div className="p-5 pb-32">
@@ -159,6 +221,54 @@ function ProductDetailsPage() {
         <div className="bg-white rounded-2xl p-4">
 
           <p className="text-sm text-[#7b736d]">
+            Pašizmaksa
+          </p>
+
+          <h2 className="text-2xl">
+            €{Number(product.costPrice || 0).toFixed(2)}
+          </h2>
+
+        </div>
+
+        <div className="bg-white rounded-2xl p-4">
+
+          <p className="text-sm text-[#7b736d]">
+             Peļņa no 1 gab.
+          </p>
+
+          <h2 className="text-2xl text-[#8f9d6a]">
+            €{productProfit.toFixed(2)}
+          </h2>
+
+        </div>
+
+        <div className="bg-white rounded-2xl p-4">
+
+          <p className="text-sm text-[#7b736d]">
+            Ieguldīts noliktavā
+          </p>
+
+          <h2 className="text-2xl">
+            €{inventoryValue.toFixed(2)}
+          </h2>
+
+        </div>
+
+        <div className="bg-white rounded-2xl p-4">
+
+          <p className="text-sm text-[#7b736d]">
+            Potenciālā peļņa
+          </p>
+
+          <h2 className="text-2xl text-[#8f9d6a]">
+            €{potentialProfit.toFixed(2)}
+          </h2>
+
+        </div>
+
+        <div className="bg-white rounded-2xl p-4">
+
+          <p className="text-sm text-[#7b736d]">
             Noliktavā
           </p>
 
@@ -181,10 +291,15 @@ function ProductDetailsPage() {
         </div>
 
         <button
-          onClick={sellProduct}
+          onClick={() => {
+            setSalePrice(product.price);
+            setSaleQuantity(1);
+            setShowSaleModal(true);
+          }}
           disabled={loading}
           className="w-full bg-[#8f9d6a] text-white rounded-2xl py-4 mt-5 disabled:opacity-50"
         >
+         
 
           {loading
             ? "Saglabā..."
@@ -207,6 +322,132 @@ function ProductDetailsPage() {
         </button>
 
       </div>
+      {showSaleModal && (
+
+        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-5 z-50">
+
+          <div className="bg-white rounded-3xl p-5 w-full max-w-sm">
+
+            <h2 className="text-xl text-[#3f3a36] font-medium">
+              Pārdot produktu
+            </h2>
+
+            <p className="text-sm text-[#7b736d] mt-1">
+              {product.title}
+            </p>
+
+            <div className="mt-5">
+
+              <label className="block text-sm text-[#7b736d] mb-2">
+                Cena (€)
+              </label>
+
+              <input
+                type="number"
+                value={salePrice}
+                onChange={(e) =>
+                  setSalePrice(e.target.value)
+                }
+                className="w-full border border-[#ece6dc] rounded-2xl px-4 py-3"
+              />
+
+            </div>
+
+            <div className="mt-4">
+
+              <label className="block text-sm text-[#7b736d] mb-2">
+                Daudzums
+              </label>
+
+              <input
+                type="number"
+                min="1"
+                value={saleQuantity}
+                onChange={(e) =>
+                  setSaleQuantity(e.target.value)
+                }
+                className="w-full border border-[#ece6dc] rounded-2xl px-4 py-3"
+              />
+
+            </div>
+
+            <div className="mt-4 bg-[#f8f5f0] rounded-2xl p-3">
+
+              <p className="text-sm text-[#7b736d]">
+                Kopā
+              </p>
+
+              <div className="mt-3 bg-[#f8f5f0] rounded-2xl p-3">
+
+                <div className="flex justify-between">
+                  <span className="text-sm text-[#7b736d]">
+                    Pašizmaksa
+                  </span>
+
+                  <span className="text-sm text-[#3f3a36]">
+                    €
+                    {(
+                      Number(product.costPrice || 0) *
+                      Number(saleQuantity || 0)
+                    ).toFixed(2)}
+                  </span>
+                </div>
+
+                <div className="flex justify-between mt-2">
+                  <span className="text-sm text-[#7b736d]">
+                    Peļņa par gab.
+                  </span>
+
+                  <span className="text-sm text-[#3f3a36]">
+                    €{profitPerUnit.toFixed(2)}
+                  </span>
+                </div>
+
+                <div className="flex justify-between mt-2">
+                  <span className="font-medium text-[#3f3a36]">
+                    Kopējā peļņa
+                  </span>
+
+                  <span className="font-medium text-[#8f9d6a]">
+                    €{totalProfit.toFixed(2)}
+                  </span>
+                </div>
+
+              </div>
+
+              <p className="text-xl text-[#3f3a36] font-medium">
+                €
+                {(
+                  Number(salePrice || 0) *
+                  Number(saleQuantity || 0)
+                ).toFixed(2)}
+              </p>
+
+            </div>
+
+            <div className="flex gap-3 mt-5">
+
+              <button
+                onClick={() => setShowSaleModal(false)}
+                className="flex-1 bg-white border border-[#d8d1c7] rounded-2xl py-3"
+              >
+                Atcelt
+              </button>
+
+              <button
+                onClick={confirmSale}
+                className="flex-1 bg-[#8f9d6a] text-white rounded-2xl py-3"
+              >
+                Apstiprināt
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      )}
 
     </div>
   );

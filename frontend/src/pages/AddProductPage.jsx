@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 function AddProductPage() {
   const [title, setTitle] = useState("");
   const [price, setPrice] = useState("");
+  const [costPrice, setCostPrice] = useState("");
   const [quantity, setQuantity] = useState("");
   const [description, setDescription] = useState("");
   const [image, setImage] = useState(null);
@@ -45,6 +46,7 @@ function AddProductPage() {
       formData.append("title", title);
       formData.append("description", description);
       formData.append("price", price);
+      formData.append("costPrice", costPrice);
       formData.append("quantity", quantity);
       formData.append("categoryId", categoryId);
 
@@ -117,9 +119,26 @@ function AddProductPage() {
 
           <input
             type="number"
+            step="0.01"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            placeholder="25"
+            placeholder="25.00"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+          />
+        </div>
+
+        {/* Cost Price */}
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Pašizmaksa (€)
+          </label>
+
+          <input
+            type="number"
+            step="0.01"
+            value={costPrice}
+            onChange={(e) => setCostPrice(e.target.value)}
+            placeholder="10.00"
             className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
           />
         </div>

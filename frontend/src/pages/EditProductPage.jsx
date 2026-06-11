@@ -11,6 +11,7 @@ function EditProductPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [quantity, setQuantity] = useState("");
+  const [costPrice, setCostPrice] = useState("");
   const [image, setImage] = useState(null);
   const [currentImage, setCurrentImage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -32,6 +33,7 @@ function EditProductPage() {
         setTitle(data.title || "");
         setDescription(data.description || "");
         setPrice(data.price || "");
+        setCostPrice(data.costPrice || 0);
         setQuantity(data.quantity || "");
         setCategoryId(data.categoryId || "");
         setCurrentImage(data.imageUrl || "");
@@ -76,6 +78,7 @@ function EditProductPage() {
     formData.append("title", title);
     formData.append("description", description);
     formData.append("price", price);
+    formData.append("costPrice", costPrice);
     formData.append("quantity", quantity);
     formData.append("categoryId", categoryId);
 
@@ -128,65 +131,108 @@ function EditProductPage() {
         className="mt-8 space-y-4"
       >
 
-      {currentImage && (
+        {currentImage && (
+          <div>
+            <img
+              src={`${import.meta.env.VITE_API_URL}${currentImage}`}
+              alt="Current product"
+              className="w-full h-48 object-cover rounded-2xl"
+            />
+          </div>
+        )}
+
         <div>
-          <img
-            src={`${import.meta.env.VITE_API_URL}${currentImage}`}
-            alt="Current product"
-            className="w-full h-48 object-cover rounded-2xl"
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Produkta nosaukums
+          </label>
+
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none"
           />
         </div>
-      )}
 
-        <input
-          type="text"
-          placeholder="Produkta nosaukums"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          className="w-full bg-white rounded-2xl px-4 py-4 outline-none"
-        />
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Apraksts
+          </label>
 
-        <textarea
-          placeholder="Apraksts"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          className="w-full bg-white rounded-2xl px-4 py-4 outline-none h-32 resize-none"
-        />
+          <textarea
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none h-32 resize-none"
+          />
+        </div>
 
-        <input
-          type="number"
-          placeholder="Cena"
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-          className="w-full bg-white rounded-2xl px-4 py-4 outline-none"
-        />
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Cena (€)
+          </label>
 
-        <input
-          type="number"
-          placeholder="Daudzums"
-          value={quantity}
-          onChange={(e) => setQuantity(e.target.value)}
-          className="w-full bg-white rounded-2xl px-4 py-4 outline-none"
-        />
+          <input
+            type="number"
+            step="0.01"
+            value={price}
+            onChange={(e) => setPrice(e.target.value)}
+            placeholder="25.00"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+          />
+        </div>
 
-        <select
-          value={categoryId}
-          onChange={(e) => setCategoryId(e.target.value)}
-          className="w-full bg-white rounded-2xl px-4 py-4 outline-none"
-        >
-          <option value="">
-            Bez kategorijas
-          </option>
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Pašizmaksa (€)
+          </label>
 
-          {categories.map((category) => (
-            <option
-              key={category.id}
-              value={category.id}
-            >
-              {category.name}
+          <input
+            type="number"
+            step="0.01"
+            value={costPrice}
+            onChange={(e) => setCostPrice(e.target.value)}
+            placeholder="10.00"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+          />
+            </div>
+
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Daudzums
+          </label>
+
+          <input
+            type="number"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm text-[#7b736d] mb-2">
+            Kategorija
+          </label>
+
+          <select
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none"
+          >
+            <option value="">
+              Bez kategorijas
             </option>
-          ))}
-        </select>
+
+            {categories.map((category) => (
+              <option
+                key={category.id}
+                value={category.id}
+              >
+                {category.name}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
@@ -197,21 +243,18 @@ function EditProductPage() {
             type="file"
             accept="image/*"
             onChange={(e) => setImage(e.target.files[0])}
-            className="w-full bg-white rounded-2xl px-4 py-4"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3"
           />
         </div>
-
 
         <button
           type="submit"
           disabled={loading}
           className="w-full bg-[#8f9d6a] text-white rounded-2xl py-4 disabled:opacity-50"
         >
-
           {loading
             ? "Saglabā..."
             : "Saglabāt izmaiņas"}
-
         </button>
 
       </form>
