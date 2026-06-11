@@ -10,61 +10,99 @@ import EditProductPage from "./pages/EditProductPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import ToolsPage from "./pages/ToolsPage";
 import SalesPage from "./pages/SalesPage";
+import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import ProtectedLayout from "./components/ProtectedLayout";
 
 function App() {
-  return (
-    <AppLayout>
+return (
+  <Routes>
 
-      <Routes>
+    <Route
+      path="/login"
+      element={<LoginPage />}
+    />
 
-        <Route
-          path="/tools"
-          element={<ToolsPage />}
-        />
+    <Route
+      path="/register"
+      element={<RegisterPage />}
+    />
 
-        <Route
-          path="/sales"
-          element={<SalesPage />}
-        />
+    <Route
+      path="/"
+      element={
+        <ProtectedLayout>
+          <DashboardPage />
+        </ProtectedLayout>
+      }
+    />
 
-        <Route
-          path="/categories"
-          element={<CategoriesPage />}
-        />
+    <Route
+      path="/products"
+      element={
+        <ProtectedLayout>
+          <ProductsPage />
+        </ProtectedLayout>
+      }
+    />
 
-        <Route
-          path="/"
-          element={<DashboardPage />}
-        />
+    <Route
+      path="/products/new"
+      element={
+        <ProtectedLayout>
+          <AddProductPage />
+        </ProtectedLayout>
+      }
+    />
 
-        <Route
-          path="/products"
-          element={<ProductsPage />}
-        />
+    <Route
+      path="/products/:id/edit"
+      element={
+        <ProtectedLayout>
+          <EditProductPage />
+        </ProtectedLayout>
+      }
+    />
 
-        <Route
-          path="/products/new"
-          element={<AddProductPage />}
-        />
+    <Route
+      path="/products/:id"
+      element={
+        <ProtectedLayout>
+          <ProductDetailsPage />
+        </ProtectedLayout>
+      }
+    />
 
-        <Route
-          path="/products/:id/edit"
-          element={<EditProductPage />}
-        />
+    <Route
+      path="/categories"
+      element={
+        <ProtectedLayout>
+          <CategoriesPage />
+        </ProtectedLayout>
+      }
+    />
 
-        <Route
-          path="/products/:id"
-          element={<ProductDetailsPage />}
-        />
+    <Route
+      path="/sales"
+      element={
+        <ProtectedLayout>
+          <SalesPage />
+        </ProtectedLayout>
+      }
+    />
 
+    <Route
+      path="/tools"
+      element={
+        <ProtectedLayout>
+          <ToolsPage />
+        </ProtectedLayout>
+      }
+    />
 
-
-      </Routes>
-
-      <BottomNav />
-
-    </AppLayout>
-  );
+  </Routes>
+);
+  
 }
 
 export default App;
