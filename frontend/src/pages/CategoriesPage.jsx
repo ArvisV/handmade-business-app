@@ -7,8 +7,15 @@ function CategoriesPage() {
 
   const fetchCategories = async () => {
     try {
+      const token = localStorage.getItem("token");
+
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/categories`
+        `${import.meta.env.VITE_API_URL}/api/categories`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
       );
 
       const data = await response.json();
@@ -33,12 +40,15 @@ function CategoriesPage() {
     }
 
     try {
+      const token = localStorage.getItem("token");
+
       await fetch(
         `${import.meta.env.VITE_API_URL}/api/categories`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             name,
@@ -64,10 +74,15 @@ function CategoriesPage() {
     }
 
     try {
+      const token = localStorage.getItem("token");
+
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/categories/${id}`,
         {
           method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         }
       );
 
@@ -135,8 +150,8 @@ function CategoriesPage() {
               <p
                 className={`text-xs ${
                   category._count?.products > 0
-                  ? "text-[#8c9a6d]"
-                  : "text-[#7b736d]"
+                    ? "text-[#8c9a6d]"
+                    : "text-[#7b736d]"
                 }`}
               >
                 {category._count?.products || 0} produkti

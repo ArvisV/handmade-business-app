@@ -24,8 +24,15 @@ function ProductDetailsPage() {
 
       try {
 
+        const token = localStorage.getItem("token");
+
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/products/${id}`
+          `${import.meta.env.VITE_API_URL}/api/products/${id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
@@ -41,44 +48,11 @@ function ProductDetailsPage() {
 
   }, [id]);
 
-
-
-  const sellProduct = async () => {
-
-    try {
-
-      setLoading(true);
-
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/products/${id}/sell`,
-        {
-          method: "PATCH",
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        alert(data.message);
-        return;
-      }
-
-      setProduct(data);
-
-    } catch (error) {
-
-      console.log(error);
-
-      alert("Kļūda pārdodot produktu");
-
-    } finally {
-
-      setLoading(false);
-    }
-  };
   
   const confirmSale = async () => {
     try {
+
+      const token = localStorage.getItem("token");
 
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/products/${id}/sell`,
@@ -86,6 +60,7 @@ function ProductDetailsPage() {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             quantity: Number(saleQuantity),
@@ -125,10 +100,15 @@ function ProductDetailsPage() {
 
   try {
 
+    const token = localStorage.getItem("token");
+
     await fetch(
       `${import.meta.env.VITE_API_URL}/api/products/${id}`,
       {
         method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
       }
     );
 
@@ -176,7 +156,7 @@ function ProductDetailsPage() {
     <div className="p-5 pb-32">
 
       <button
-        onClick={() => navigate(-1)}
+        onClick={() => navigate("/products")}
         className="text-[#7b736d] mb-4"
       >
          ← Atpakaļ

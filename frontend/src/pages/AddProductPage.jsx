@@ -14,33 +14,42 @@ function AddProductPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-
     const fetchCategories = async () => {
-
       try {
+        const token = localStorage.getItem("token");
 
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/categories`
+          `${import.meta.env.VITE_API_URL}/api/categories`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
 
+        if (!response.ok) {
+          console.log(data);
+          return;
+        }
+
         setCategories(data);
 
       } catch (error) {
-
         console.log(error);
       }
     };
 
     fetchCategories();
-
   }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     try {
+      const token = localStorage.getItem("token");
+
       const formData = new FormData();
 
       formData.append("title", title);
@@ -48,7 +57,10 @@ function AddProductPage() {
       formData.append("price", price);
       formData.append("costPrice", costPrice);
       formData.append("quantity", quantity);
-      formData.append("categoryId", categoryId);
+
+      if (categoryId) {
+        formData.append("categoryId", categoryId);
+      }
 
       if (image) {
         formData.append("image", image);
@@ -58,12 +70,19 @@ function AddProductPage() {
         `${import.meta.env.VITE_API_URL}/api/products`,
         {
           method: "POST",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
           body: formData,
         }
       );
 
+      const data = await response.json();
+
       if (!response.ok) {
-        throw new Error("Failed to create product");
+        console.log(data);
+        alert(data.message || "Kļūda pievienojot produktu");
+        return;
       }
 
       navigate("/products");
@@ -77,9 +96,7 @@ function AddProductPage() {
   return (
     <div className="px-5 pt-6 pb-28">
 
-      {/* Header */}
       <div className="mb-6">
-
         <h1 className="text-3xl font-light tracking-tight text-[#3f3a36]">
           Add Product
         </h1>
@@ -87,16 +104,13 @@ function AddProductPage() {
         <p className="text-sm text-[#7b736d] mt-1">
           Pievieno jaunu produktu katalogam
         </p>
-
       </div>
 
-      {/* Form */}
       <form
         onSubmit={handleSubmit}
         className="space-y-4"
       >
 
-        {/* Title */}
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
             Produkta nosaukums
@@ -111,7 +125,6 @@ function AddProductPage() {
           />
         </div>
 
-        {/* Price */}
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
             Cena (€)
@@ -127,7 +140,6 @@ function AddProductPage() {
           />
         </div>
 
-        {/* Cost Price */}
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
             Pašizmaksa (€)
@@ -143,7 +155,6 @@ function AddProductPage() {
           />
         </div>
 
-        {/* Quantity */}
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
             Daudzums
@@ -158,7 +169,6 @@ function AddProductPage() {
           />
         </div>
 
-        {/* Category */}
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
             Kategorija
@@ -174,18 +184,16 @@ function AddProductPage() {
             </option>
 
             {categories.map((category) => (
-             <option
-               key={category.id}
-               value={category.id}
-             >
-               {category.name}
-             </option>
+              <option
+                key={category.id}
+                value={category.id}
+              >
+                {category.name}
+              </option>
             ))}
           </select>
-
         </div>
 
-        {/* Description */}
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
             Apraksts
@@ -200,7 +208,6 @@ function AddProductPage() {
           />
         </div>
 
-        {/* Image Upload */}
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
             Produkta bilde
@@ -214,7 +221,6 @@ function AddProductPage() {
           />
         </div>
 
-        {/* Submit */}
         <button
           type="submit"
           className="w-full bg-[#8c9a6d] text-white py-4 rounded-2xl text-sm shadow-sm"

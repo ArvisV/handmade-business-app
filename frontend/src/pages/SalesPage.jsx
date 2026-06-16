@@ -84,16 +84,31 @@ function SalesPage() {
 
       try {
 
+        const token = localStorage.getItem("token");
+
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/sales`
+          `${import.meta.env.VITE_API_URL}/api/sales`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
 
+        if (!response.ok) {
+          console.log(data);
+          return;
+        }
+
         setSales(data);
 
         if (data.length > 0) {
-          const latestSale = new Date(data[0].createdAt);
+
+          const latestSale = new Date(
+            data[0].createdAt
+          );
 
           setSelectedMonth(
             `${latestSale.getFullYear()}-${String(

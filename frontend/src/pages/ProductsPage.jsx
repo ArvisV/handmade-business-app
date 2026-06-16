@@ -17,8 +17,15 @@ function ProductsPage() {
     const fetchProducts = async () => {
       try {
 
+        const token = localStorage.getItem("token");
+
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/products`
+          `${import.meta.env.VITE_API_URL}/api/products`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
@@ -37,17 +44,28 @@ function ProductsPage() {
     const fetchCategories = async () => {
       try {
 
+        const token = localStorage.getItem("token");
+
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/categories`
+          `${import.meta.env.VITE_API_URL}/api/categories`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
 
-        setCategories(data);
+        setCategories(
+          Array.isArray(data) ? data : []
+        );
 
       } catch (error) {
 
         console.log(error);
+
+        setCategories([]);
       }
     };
 

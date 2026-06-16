@@ -1,9 +1,14 @@
 const prisma = require("../lib/prisma");
 
+
 const getCategories = async (req, res) => {
   try {
 
     const categories = await prisma.category.findMany({
+      where: {
+        userId: req.user.userId,
+      },
+
       orderBy: {
         name: "asc",
       },
@@ -40,6 +45,7 @@ const createCategory = async (req, res) => {
     const category = await prisma.category.create({
       data: {
         name,
+        userId: req.user.userId,
       },
     });
 
@@ -60,6 +66,20 @@ const updateCategory = async (req, res) => {
 
     const { id } = req.params;
     const { name } = req.body;
+
+    const existingCategory =
+      await prisma.category.findFirst({
+        where: {
+          id,
+          userId: req.user.userId,
+        },
+      });
+
+    if (!existingCategory) {
+      return res.status(404).json({
+        message: "Category not found",
+      });
+    }
 
     const category = await prisma.category.update({
       where: {
@@ -83,14 +103,30 @@ const updateCategory = async (req, res) => {
   }
 };
 
+
 const deleteCategory = async (req, res) => {
   try {
 
     const { id } = req.params;
 
+    const existingCategory =
+      await prisma.category.findFirst({
+        where: {
+          id,
+          userId: req.user.userId,
+        },
+      });
+
+    if (!existingCategory) {
+      return res.status(404).json({
+        message: "Category not found",
+      });
+    }
+
     const productsCount = await prisma.product.count({
       where: {
         categoryId: id,
+        userId: req.user.userId,
       },
     });
 

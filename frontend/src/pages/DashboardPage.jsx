@@ -5,6 +5,9 @@ import SaleCard from "../components/SaleCard";
 import LowStockCard from "../components/LowStockCard";
 
 import { useNavigate } from "react-router-dom";
+import { LogOut } from "lucide-react";
+
+
 
 import {
   Wallet,
@@ -24,6 +27,19 @@ function DashboardPage() {
 
   const navigate = useNavigate();
 
+  const user = JSON.parse(
+    localStorage.getItem("user")
+  );
+
+  const token = localStorage.getItem("token");
+
+  const handleLogout = () => {
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+
+    navigate("/login");
+  };
+
   const [productsCount, setProductsCount] = useState(0);
 
   const [stockCount, setStockCount] = useState(0);
@@ -37,7 +53,12 @@ function DashboardPage() {
       try {
 
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/products/sales/history`
+          `${import.meta.env.VITE_API_URL}/api/products/sales/history`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
@@ -54,7 +75,12 @@ function DashboardPage() {
       try {
 
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/products/low-stock`
+          `${import.meta.env.VITE_API_URL}/api/products/low-stock`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
@@ -69,7 +95,12 @@ function DashboardPage() {
     const fetchProducts = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/products`
+          `${import.meta.env.VITE_API_URL}/api/products`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
@@ -97,7 +128,12 @@ function DashboardPage() {
       try {
 
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/sales`
+          `${import.meta.env.VITE_API_URL}/api/sales`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
@@ -227,13 +263,36 @@ function DashboardPage() {
   return (
     <div className="px-5 pt-6 pb-28">
 
-      <h1 className="text-3xl font-light tracking-tight text-[#3f3a36]">
-        Dashboard
-      </h1>
+      <div className="flex items-start justify-between">
 
-      <p className="text-sm text-[#7b736d] mt-1">
-        Pārskats par tavu biznesu
-      </p>
+        <div>
+          <h1 className="text-3xl font-light tracking-tight text-[#3f3a36]">
+            Sveiki, {user?.name || "Lietotāj"} 
+          </h1>
+
+          <p className="text-sm text-[#7b736d] mt-1">
+            Pārskats par tavu biznesu
+          </p>
+        </div>
+
+        <button
+          onClick={handleLogout}
+          className="
+            bg-white
+            p-3
+            rounded-2xl
+            shadow-sm
+            border
+            border-[#ece6dc]
+          "
+        >
+          <LogOut
+            size={18}
+            className="text-[#7b736d]"
+          />
+        </button>
+
+      </div>
 
       <div className="grid grid-cols-2 gap-3 mt-6">
 

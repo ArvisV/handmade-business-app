@@ -4,6 +4,8 @@ const router = express.Router();
 
 const upload = require("../../middleware/upload");
 
+const authMiddleware = require("../../middleware/authMiddleware");
+
 const {
   createProduct,
   getProducts,
@@ -17,26 +19,48 @@ const {
 
 router.post(
   "/",
+  authMiddleware,
   upload.single("image"),
   createProduct
 );
 
-router.get("/", getProducts);
+router.get("/", authMiddleware, getProducts);
 
-router.get("/sales/history", getSales);
+router.get(
+  "/sales/history",
+  authMiddleware,
+  getSales
+);
 
-router.get("/low-stock", getLowStockProducts);
+router.get(
+  "/low-stock",
+  authMiddleware,
+  getLowStockProducts
+);
 
-router.get("/:id", getSingleProduct);
+router.get(
+  "/:id",
+  authMiddleware,
+  getSingleProduct
+);
 
-router.patch("/:id/sell", sellProduct);
+router.patch(
+  "/:id/sell",
+  authMiddleware,
+  sellProduct
+);
 
 router.put(
   "/:id",
+  authMiddleware,
   upload.single("image"),
   updateProduct
 );
 
-router.delete("/:id", deleteProduct);
+router.delete(
+  "/:id",
+  authMiddleware,
+  deleteProduct
+);
 
 module.exports = router;

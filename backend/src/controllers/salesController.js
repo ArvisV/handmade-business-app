@@ -4,6 +4,10 @@ const getAllSales = async (req, res) => {
   try {
 
     const sales = await prisma.sale.findMany({
+      where: {
+        userId: req.user.userId,
+      },
+
       orderBy: {
         createdAt: "desc",
       },

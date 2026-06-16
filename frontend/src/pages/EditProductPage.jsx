@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 function EditProductPage() {
-
   const { id } = useParams();
 
   const navigate = useNavigate();
@@ -19,13 +18,17 @@ function EditProductPage() {
   const [categoryId, setCategoryId] = useState("");
 
   useEffect(() => {
-
     const fetchProduct = async () => {
-
       try {
+        const token = localStorage.getItem("token");
 
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/products/${id}`
+          `${import.meta.env.VITE_API_URL}/api/products/${id}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
@@ -37,7 +40,6 @@ function EditProductPage() {
         setQuantity(data.quantity || "");
         setCategoryId(data.categoryId || "");
         setCurrentImage(data.imageUrl || "");
-
       } catch (error) {
         console.log(error);
       }
@@ -45,14 +47,20 @@ function EditProductPage() {
 
     const fetchCategories = async () => {
       try {
+        const token = localStorage.getItem("token");
+
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/categories`
+          `${import.meta.env.VITE_API_URL}/api/categories`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
         );
 
         const data = await response.json();
 
-        setCategories(data);
-
+        setCategories(Array.isArray(data) ? data : []);
       } catch (error) {
         console.log(error);
       }
@@ -60,59 +68,57 @@ function EditProductPage() {
 
     fetchProduct();
     fetchCategories();
-
   }, [id]);
 
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
+    try {
+      setLoading(true);
 
- const handleSubmit = async (e) => {
+      const token = localStorage.getItem("token");
 
-  e.preventDefault();
+      const formData = new FormData();
 
-  try {
+      formData.append("title", title);
+      formData.append("description", description);
+      formData.append("price", price);
+      formData.append("costPrice", costPrice);
+      formData.append("quantity", quantity);
+      formData.append("categoryId", categoryId);
 
-    setLoading(true);
-
-    const formData = new FormData();
-
-    formData.append("title", title);
-    formData.append("description", description);
-    formData.append("price", price);
-    formData.append("costPrice", costPrice);
-    formData.append("quantity", quantity);
-    formData.append("categoryId", categoryId);
-
-    if (image) {
-      formData.append("image", image);
-    }
-
-    await fetch(
-      `${import.meta.env.VITE_API_URL}/api/products/${id}`,
-      {
-        method: "PUT",
-        body: formData,
+      if (image) {
+        formData.append("image", image);
       }
-    );
 
-    navigate(`/products/${id}`);
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/products/${id}`,
+        {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+          body: formData,
+        }
+      );
 
-  } catch (error) {
+      if (!response.ok) {
+        throw new Error("Failed to update product");
+      }
 
-    console.log(error);
-
-    alert("Neizdevās saglabāt izmaiņas");
-
-  } finally {
-
-    setLoading(false);
-  }
+      navigate(`/products/${id}`);
+    } catch (error) {
+      console.log(error);
+      alert("Neizdevās saglabāt izmaiņas");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <div className="p-5 pb-28">
-
       <button
-        onClick={() => navigate(-1)}
+        onClick={() => navigate(`/products/${id}`)}
         className="text-[#7b736d] mb-4"
       >
         ← Atpakaļ
@@ -130,7 +136,6 @@ function EditProductPage() {
         onSubmit={handleSubmit}
         className="mt-8 space-y-4"
       >
-
         {currentImage && (
           <div>
             <img
@@ -176,8 +181,7 @@ function EditProductPage() {
             step="0.01"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            placeholder="25.00"
-            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none"
           />
         </div>
 
@@ -191,10 +195,9 @@ function EditProductPage() {
             step="0.01"
             value={costPrice}
             onChange={(e) => setCostPrice(e.target.value)}
-            placeholder="10.00"
-            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none text-[#3f3a36]"
+            className="w-full bg-white border border-[#ece6dc] rounded-2xl px-4 py-3 outline-none"
           />
-            </div>
+        </div>
 
         <div>
           <label className="block text-sm text-[#7b736d] mb-2">
@@ -256,9 +259,7 @@ function EditProductPage() {
             ? "Saglabā..."
             : "Saglabāt izmaiņas"}
         </button>
-
       </form>
-
     </div>
   );
 }

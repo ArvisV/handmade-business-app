@@ -24,7 +24,8 @@ const createProduct = async (req, res) => {
         costPrice: parseFloat(costPrice || 0),
         quantity: parseInt(quantity),
         imageUrl,
-        categoryId: categoryId || null
+        categoryId: categoryId || null,
+        userId: req.user.userId,
       },
     });
 
@@ -43,14 +44,18 @@ const getProducts = async (req, res) => {
   try {
 
     const products = await prisma.product.findMany({
+      where: {
+        userId: req.user.userId,
+      },
+
       orderBy: {
         createdAt: "desc",
       },
-
       include: {
         category: true,
       },
     });
+      
 
     res.json(products);
 
@@ -147,6 +152,7 @@ const sellProduct = async (req, res) => {
           Number(quantity),
         source: "MANUAL",
         productId: product.id,
+        userId: req.user.userId,
       },
     });
 
@@ -237,6 +243,10 @@ const getSales = async (req, res) => {
   try {
 
     const sales = await prisma.sale.findMany({
+      where: {
+        userId: req.user.userId,
+      },
+
       orderBy: {
         createdAt: "desc",
       },
@@ -265,6 +275,8 @@ const getLowStockProducts = async (req, res) => {
 
     const products = await prisma.product.findMany({
       where: {
+        userId: req.user.userId,
+        
         quantity: {
           lte: 2,
         },

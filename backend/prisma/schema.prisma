@@ -9,13 +9,20 @@ datasource db {
 
 model User {
   id           String   @id @default(cuid())
+
   email        String   @unique
   password     String
-  businessName String
+
+  name         String?
+  businessName String?
+
+  logoUrl      String?
+
   createdAt    DateTime @default(now())
 
-  products   Product[]
-  categories Category[]
+  products     Product[]
+  categories   Category[]
+  sales        Sale[]
 }
 
 
@@ -41,6 +48,9 @@ model Sale {
 
   productId  String
   product    Product @relation(fields: [productId], references: [id])
+
+  userId     String?
+  user       User? @relation(fields: [userId], references: [id])
 }
 
 model Product {
