@@ -88,6 +88,44 @@ function ProductDetailsPage() {
     }
   };
 
+  const handleArchive = async () => {
+
+    const confirmed = window.confirm(
+      "Vai tiešām vēlies arhivēt šo produktu?"
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/products/${id}/archive`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Archive failed");
+      }
+
+      navigate("/products");
+
+    } catch (error) {
+
+      console.log(error);
+
+      alert("Neizdevās arhivēt produktu");
+    }
+  };
+
   const handleDelete = async () => {
 
   const confirmed = window.confirm(
@@ -295,10 +333,10 @@ function ProductDetailsPage() {
         </button>
 
         <button
-          onClick={handleDelete}
+          onClick={handleArchive}
           className="w-full bg-red-500 text-white rounded-2xl py-4 mt-8"
           >
-            Dzēst produktu
+            Arhivēt produktu
         </button>
 
       </div>

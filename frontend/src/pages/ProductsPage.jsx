@@ -105,12 +105,23 @@ function ProductsPage() {
           {products.length} produkti noliktavā
         </p>
 
-        <button
-          onClick={() => navigate("/categories")}
-          className="mt-3 bg-white border border-[#ece6dc] px-4 py-2 rounded-xl text-sm"
-        >
-          Pārvaldīt kategorijas
-        </button>
+        <div className="flex gap-2 mt-3">
+
+          <button
+            onClick={() => navigate("/categories")}
+            className="bg-white border border-[#ece6dc] px-4 py-2 rounded-xl text-sm"
+          >
+            Pārvaldīt kategorijas
+          </button>
+
+          <button
+            onClick={() => navigate("/products/archived")}
+            className="bg-white border border-[#ece6dc] px-4 py-2 rounded-xl text-sm"
+          >
+            Arhīvs
+          </button>
+
+        </div>
 
       </div>
 

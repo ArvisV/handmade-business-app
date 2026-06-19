@@ -13,6 +13,7 @@ import SalesPage from "./pages/SalesPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProtectedLayout from "./components/ProtectedLayout";
+import ArchivedProductsPage from "./pages/ArchivedProductsPage";
 
 function App() {
 return (
@@ -60,6 +61,15 @@ return (
       element={
         <ProtectedLayout>
           <EditProductPage />
+        </ProtectedLayout>
+      }
+    />
+
+    <Route
+      path="/products/archived"
+      element={
+        <ProtectedLayout>
+          <ArchivedProductsPage />
         </ProtectedLayout>
       }
     />

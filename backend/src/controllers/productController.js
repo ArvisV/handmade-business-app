@@ -46,6 +46,7 @@ const getProducts = async (req, res) => {
     const products = await prisma.product.findMany({
       where: {
         userId: req.user.userId,
+        status: "ACTIVE",
       },
 
       orderBy: {
@@ -214,6 +215,62 @@ const updateProduct = async (req, res) => {
   }
 };
 
+const archiveProduct = async (req, res) => {
+  try {
+
+    const { id } = req.params;
+
+    const product = await prisma.product.update({
+      where: {
+        id,
+      },
+
+      data: {
+        status: "ARCHIVED",
+        archivedAt: new Date(),
+      },
+    });
+
+    res.json(product);
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+};
+
+const restoreProduct = async (req, res) => {
+  try {
+
+    const { id } = req.params;
+
+    const product = await prisma.product.update({
+      where: {
+        id,
+      },
+
+      data: {
+        status: "ACTIVE",
+        archivedAt: null,
+      },
+    });
+
+    res.json(product);
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+};
+
 const deleteProduct = async (req, res) => {
   try {
 
@@ -276,6 +333,8 @@ const getLowStockProducts = async (req, res) => {
     const products = await prisma.product.findMany({
       where: {
         userId: req.user.userId,
+
+        status: "ACTIVE",
         
         quantity: {
           lte: 2,
@@ -284,6 +343,36 @@ const getLowStockProducts = async (req, res) => {
 
       orderBy: {
         quantity: "asc",
+      },
+    });
+
+    res.json(products);
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
+  }
+};
+
+const getArchivedProducts = async (req, res) => {
+  try {
+
+    const products = await prisma.product.findMany({
+      where: {
+        userId: req.user.userId,
+        status: "ARCHIVED",
+      },
+
+      orderBy: {
+        archivedAt: "desc",
+      },
+
+      include: {
+        category: true,
       },
     });
 
@@ -308,4 +397,7 @@ module.exports = {
   getLowStockProducts,
   updateProduct,
   deleteProduct,
+  archiveProduct,
+  restoreProduct,
+  getArchivedProducts,
 };

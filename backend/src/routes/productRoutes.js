@@ -15,6 +15,9 @@ const {
   getLowStockProducts,
   updateProduct,
   deleteProduct,
+  archiveProduct,
+  restoreProduct,
+  getArchivedProducts,
 } = require("../controllers/productController");
 
 router.post(
@@ -25,6 +28,12 @@ router.post(
 );
 
 router.get("/", authMiddleware, getProducts);
+
+router.get(
+  "/archived",
+  authMiddleware,
+  getArchivedProducts
+);
 
 router.get(
   "/sales/history",
@@ -55,6 +64,18 @@ router.put(
   authMiddleware,
   upload.single("image"),
   updateProduct
+);
+
+router.patch(
+  "/:id/archive",
+  authMiddleware,
+  archiveProduct
+);
+
+router.patch(
+  "/:id/restore",
+  authMiddleware,
+  restoreProduct
 );
 
 router.delete(
