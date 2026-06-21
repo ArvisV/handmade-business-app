@@ -420,14 +420,15 @@ function DashboardPage() {
         </button>
 
         <button
-          className="flex-1 bg-white rounded-2xl p-4 text-left shadow-sm opacity-60"
+          onClick={() => navigate("/events")}
+          className="flex-1 bg-white rounded-2xl p-4 text-left shadow-sm"
         >
           <div className="w-10 h-10 rounded-xl bg-[#f3eee6] flex items-center justify-center">
             <Store size={18} className="text-[#8c9a6d]" />
           </div>
 
           <p className="text-sm font-medium text-[#3f3a36] mt-1">
-            Tirdziņi
+            Tirdzniecība
           </p>
         </button>
 

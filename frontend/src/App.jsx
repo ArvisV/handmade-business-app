@@ -14,6 +14,7 @@ import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ProtectedLayout from "./components/ProtectedLayout";
 import ArchivedProductsPage from "./pages/ArchivedProductsPage";
+import EventsPage from "./pages/EventsPage";
 
 function App() {
 return (
@@ -106,6 +107,15 @@ return (
       element={
         <ProtectedLayout>
           <ToolsPage />
+        </ProtectedLayout>
+      }
+    />
+
+    <Route
+      path="/events"
+      element={
+        <ProtectedLayout>
+          <EventsPage />
         </ProtectedLayout>
       }
     />

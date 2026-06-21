@@ -12,6 +12,16 @@ enum ProductStatus {
   ARCHIVED
 }
 
+enum EventType {
+  ONLINE
+  MARKET
+}
+
+enum EventStatus {
+  ACTIVE
+  CLOSED
+}
+
 model User {
   id           String   @id @default(cuid())
 
@@ -28,6 +38,8 @@ model User {
   products     Product[]
   categories   Category[]
   sales        Sale[]
+
+  events Event[]
 }
 
 
@@ -56,6 +68,10 @@ model Sale {
 
   userId     String?
   user       User? @relation(fields: [userId], references: [id])
+
+  eventId String?
+
+  event Event? @relation(fields: [eventId], references: [id])
 }
 
 model Product {
@@ -78,4 +94,27 @@ model Product {
   category    Category? @relation(fields: [categoryId], references: [id])
 
   sales       Sale[]
+}
+
+model Event {
+  id         String @id @default(cuid())
+
+  name       String
+
+  type       EventType
+
+  status     EventStatus @default(ACTIVE)
+
+  isDefault  Boolean @default(false)
+
+  startDate  DateTime @default(now())
+
+  endDate    DateTime?
+
+  createdAt  DateTime @default(now())
+
+  userId     String
+  user       User @relation(fields: [userId], references: [id])
+
+  sales      Sale[]
 }

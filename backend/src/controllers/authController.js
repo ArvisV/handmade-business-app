@@ -29,6 +29,15 @@ const registerUser = async (req, res) => {
       },
     });
 
+    await prisma.event.create({
+      data: {
+        name: "Online",
+        type: "ONLINE",
+        isDefault: true,
+        userId: user.id,
+      },
+    });
+
     res.status(201).json({
       message: "User created successfully",
       user: {
