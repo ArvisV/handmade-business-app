@@ -3,12 +3,13 @@ const prisma = require("../lib/prisma");
 const createEvent = async (req, res) => {
   try {
 
-    const { name, type } = req.body;
+    const { name, startDate } = req.body;
 
     const event = await prisma.event.create({
       data: {
         name,
-        type,
+        type: "MARKET",
+        startDate: new Date(startDate),
         userId: req.user.userId,
       },
     });
@@ -34,7 +35,7 @@ const getEvents = async (req, res) => {
       },
 
       orderBy: {
-        createdAt: "desc",
+        startDate: "asc",
       },
     });
 
@@ -54,6 +55,7 @@ const getSingleEvent = async (req, res) => {
   try {
 
     const { id } = req.params;
+
 
     const event = await prisma.event.findFirst({
       where: {
@@ -88,8 +90,97 @@ const getSingleEvent = async (req, res) => {
   }
 };
 
+const addExpense = async (req, res) => {
+  try {
+
+    const { id } = req.params;
+
+    const { title, amount } = req.body;
+
+    if (!title || amount === undefined || amount === null) {
+      return res.status(400).json({
+        message: "Title and amount are required",
+      });
+    }
+
+    const event = await prisma.event.findFirst({
+      where: {
+        id,
+        userId: req.user.userId,
+      },
+    });
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Event not found",
+      });
+    }
+
+    const expense = await prisma.eventExpense.create({
+      data: {
+        title,
+        amount,
+        eventId: id,
+      },
+    });
+
+    res.status(201).json(expense);
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
+
+  }
+};
+
+const getExpenses = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const event = await prisma.event.findFirst({
+      where: {
+        id,
+        userId: req.user.userId,
+      },
+    });
+
+    if (!event) {
+      return res.status(404).json({
+        message: "Event not found",
+      });
+    }
+
+    const expenses = await prisma.eventExpense.findMany({
+      where: {
+        eventId: id,
+      },
+
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    res.json(expenses);
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   getEvents,
   getSingleEvent,
+  addExpense,
+  getExpenses,
 };

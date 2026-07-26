@@ -117,4 +117,21 @@ model Event {
   user       User @relation(fields: [userId], references: [id])
 
   sales      Sale[]
+
+  expenses EventExpense[]
+}
+
+model EventExpense {
+
+  id String @id @default(cuid())
+
+  title String
+
+  amount Float
+
+  createdAt DateTime @default(now())
+
+  eventId String
+
+  event Event @relation(fields: [eventId], references: [id])
 }
