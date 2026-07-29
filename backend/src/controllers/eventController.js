@@ -177,10 +177,58 @@ const getExpenses = async (req, res) => {
   }
 };
 
+const deleteExpense = async (req, res) => {
+  try {
+    const { expenseId } = req.params;
+
+    const expense = await prisma.eventExpense.findUnique({
+      where: {
+        id: expenseId,
+      },
+
+      include: {
+        event: true,
+      },
+    });
+
+    if (!expense) {
+      return res.status(404).json({
+        message: "Expense not found",
+      });
+    }
+
+    if (expense.event.userId !== req.user.userId) {
+      return res.status(403).json({
+        message: "Forbidden",
+      });
+    }
+
+    await prisma.eventExpense.delete({
+      where: {
+        id: expenseId,
+      },
+    });
+
+    res.json({
+      message: "Expense deleted",
+    });
+
+  } catch (error) {
+
+    console.log(error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
+
+  }
+};
+
 module.exports = {
   createEvent,
   getEvents,
   getSingleEvent,
   addExpense,
   getExpenses,
+  deleteExpense,
 };

@@ -6,6 +6,7 @@ import {
   CalendarDays,
   MoreHorizontal,
   Circle,
+  Trash2,
 } from "lucide-react";
 import marketBanner from "../assets/images/market-banner.png";
 
@@ -16,6 +17,95 @@ function EventDetailsPage() {
   const [event, setEvent] = useState(null);
   const [expenses, setExpenses] = useState([]);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
+  const [expenseTitle, setExpenseTitle] = useState("");
+  const [expenseAmount, setExpenseAmount] = useState("");
+
+  const fetchExpenses = async () => {
+      try {
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/events/${id}/expenses`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+        setExpenses(data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    const saveExpense = async () => {
+      if (!expenseTitle.trim()) {
+        alert("Lūdzu ievadi izmaksas nosaukumu.");
+        return;
+      }
+
+      if (!expenseAmount || Number(expenseAmount) <= 0) {
+        alert("Lūdzu ievadi derīgu summu.");
+        return;
+      }
+
+      try {
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/events/${id}/expenses`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+              title: expenseTitle,
+              amount: Number(expenseAmount),
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Neizdevās saglabāt izmaksas");
+        }
+
+        setShowExpenseModal(false);
+        setExpenseTitle("");
+        setExpenseAmount("");
+
+        await fetchExpenses();
+      } catch (error) {
+        console.log(error);
+      }
+    };
+
+    const deleteExpense = async (expenseId) => {
+      try {
+        const token = localStorage.getItem("token");
+
+        const response = await fetch(
+          `${import.meta.env.VITE_API_URL}/api/events/expenses/${expenseId}`,
+          {
+            method: "DELETE",
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Neizdevās dzēst izmaksas");
+        }
+
+        await fetchExpenses();
+      } catch (error) {
+        console.log(error);
+      }
+    };
 
   useEffect(() => {
     const fetchEvent = async () => {
@@ -38,25 +128,7 @@ function EventDetailsPage() {
       }
     };
 
-    const fetchExpenses = async () => {
-      try {
-        const token = localStorage.getItem("token");
-
-        const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/events/${id}/expenses`,
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-
-        const data = await response.json();
-        setExpenses(data);
-      } catch (error) {
-        console.log(error);
-      }
-    };
+    
 
     fetchEvent();
     fetchExpenses();
@@ -206,6 +278,14 @@ function EventDetailsPage() {
                   <span className="text-[#2F2926]">
                     €{Number(expense.amount).toFixed(2)}
                   </span>
+
+                  <button
+                    onClick={() => deleteExpense(expense.id)}
+                    className="text-red-500 hover:text-red-700 transition"
+                  >
+                    <Trash2 size={18} />
+                  </button>
+
                 </div>
               ))}
 
@@ -295,6 +375,8 @@ function EventDetailsPage() {
 
               <input
                 type="text"
+                value={expenseTitle}
+                onChange={(e) => setExpenseTitle(e.target.value)}
                 placeholder="Ievadi izmaksas nosaukumu"
                 className="w-full rounded-2xl border border-[#F6D8AE] px-5 py-4 outline-none focus:border-[#E58A00]"
               />
@@ -311,6 +393,8 @@ function EventDetailsPage() {
 
                 <input
                   type="number"
+                  value={expenseAmount}
+                  onChange={(e) => setExpenseAmount(e.target.value)}
                   placeholder="0.00"
                   className="flex-1 px-5 py-4 outline-none"
                 />
@@ -332,6 +416,7 @@ function EventDetailsPage() {
             </button>
 
             <button
+              onClick={saveExpense}
               className="rounded-2xl bg-[#F28C00] px-8 py-3 font-medium text-white hover:bg-[#E57F00]"
             >
               Saglabāt

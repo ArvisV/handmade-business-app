@@ -10,6 +10,7 @@ const {
   getSingleEvent,
   addExpense,
   getExpenses,
+  deleteExpense,
 } = require("../controllers/eventController");
 
 router.post(
@@ -40,6 +41,12 @@ router.get(
   "/:id/expenses",
   authMiddleware,
   getExpenses
+);
+
+router.delete(
+  "/expenses/:expenseId",
+  authMiddleware,
+  deleteExpense
 );
 
 module.exports = router;
