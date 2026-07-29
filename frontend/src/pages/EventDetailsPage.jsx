@@ -2,6 +2,9 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   Wallet,
+  ShoppingCart,
+  Package,
+  PackageOpen,
   X,
   CalendarDays,
   MoreHorizontal,
@@ -12,6 +15,7 @@ import marketBanner from "../assets/images/market-banner.png";
 
 function EventDetailsPage() {
   const { id } = useParams();
+  const eventProducts = [];
   const navigate = useNavigate();
 
   const [event, setEvent] = useState(null);
@@ -313,24 +317,110 @@ function EventDetailsPage() {
         </div>
 
       </div>
+
+      {/* Produkti tirdziņā */}
+
+      <div className="mt-6 rounded-3xl border border-[#DDEECD] bg-[#F7FBF3] p-4">
+
+        <div className="flex items-center justify-between mb-4">
+
+          <div className="flex items-center gap-3">
+
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#DDEECD] text-[#6D9E45]">
+              <Package size={20} />
+            </div>
+
+            <h2 className="text-xl font-medium text-[#2F2926]">
+              Tirdziņa produkti
+            </h2>
+
+          </div>
+
+          <button
+            className="rounded-full bg-[#EEF7E6] border border-[#DDEECD] px-3 py-2 text-sm font-medium text-[#6D9E45] transition hover:bg-[#E4F2D8]"
+          >
+            + Produkti
+          </button>
+
+        </div>
+
+        <div className="rounded-2xl bg-white border border-[#E7F2DD] p-5">
+
+          <p className="text-sm font-medium text-[#2F2926]">
+            Kopā produktu: 0
+          </p>
+
+          {eventProducts.length > 0 ? (
+
+            <div>
+
+              Šeit būs produktu galerija.
+
+            </div>
+
+          ) : (
+
+            <div className="flex flex-col items-center justify-center py-6">
+
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EEF7E6] text-[#6D9E45]">
+                <PackageOpen size={26} />
+              </div>
+
+              <p className="mt-3 text-base font-medium text-[#2F2926]">
+                Pagaidām nav pievienotu produktu
+              </p>
+
+            </div>
+
+          )}
+
+          <hr className="my-3 border-[#E7F2DD]" />
+
+          <button
+            className="flex w-full items-center justify-between text-[#6D9E45] font-medium hover:text-[#5B873A]"
+          >
+
+            <span>Skatīt visus</span>
+
+            <span className="text-xl">→</span>
+
+          </button>
+
+        </div>
+
+      </div>
             {/* Pārdotie produkti */}
-      <div className="bg-white rounded-2xl shadow-sm p-5 mt-6">
+      <div className="mt-6 rounded-3xl border border-[#DDEECD] bg-[#F7FBF3] p-4">
 
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex items-center justify-between mb-4">
 
-          <h2 className="text-lg font-medium">
-            Pārdotie produkti
-          </h2>
+          <div className="flex items-center gap-3">
 
-          <button className="text-sm text-[#6d8a60] font-medium">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#DDEECD] text-[#6D9E45]">
+              <ShoppingCart size={20} />
+            </div>
+
+            <h2 className="text-xl font-medium text-[#2F2926]">
+              Pārdotie produkti
+            </h2>
+
+          </div>
+
+          <button
+            className="rounded-full bg-[#EEF7E6] border border-[#DDEECD] px-4 py-2 text-sm font-medium text-[#6D9E45] transition hover:bg-[#E4F2D8]"
+          >
             + Pārdot
           </button>
 
         </div>
 
-        <p className="text-sm text-[#7b736d]">
-          Pagaidām nav pārdošanu
-        </p>
+        <div className="rounded-2xl bg-white border border-[#E7F2DD] p-5">
+
+          <p className="text-sm text-[#7b736d]">
+            Pagaidām nav pārdošanu
+          </p>
+
+        </div>
 
       </div>
     
